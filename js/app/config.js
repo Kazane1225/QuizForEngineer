@@ -41,7 +41,7 @@ export const COUNT_CHOICES = [10, 20, 30, 0];
 
 /**
  * 格付け。正答率が min 以上の最初の行が選ばれる（上から順に判定）。
- * 結果画面ではその回の正答率、ホーム画面では各問題の直近の回答の正答率で判定する。
+ * 結果画面ではその回の正答率、ホーム画面では直近 RANK_WINDOW 回の回答の正答率で判定する。
  * tier は表示色の CSS クラス（rank-tier-<tier>）。
  * @type {{ min: number, label: string, tier: string }[]}
  */
@@ -53,8 +53,11 @@ export const RANKS = [
   { min: 0,  label: 'そっくりさん',   tier: 'stone' },
 ];
 
-/** ホーム画面の格付けを出すのに必要な、解いた問題の数 */
-export const RANK_MIN_SEEN = 30;
+/** ホーム画面の格付けを出すのに必要な回答の回数 */
+export const RANK_MIN_ANSWERS = 30;
+
+/** ホーム画面の格付けで数える、直近の回答の回数 */
+export const RANK_WINDOW = 50;
 
 /**
  * 正答率から格付けの位置（RANKS の添字。0 が最上位）を返す。

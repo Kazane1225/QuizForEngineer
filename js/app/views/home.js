@@ -3,7 +3,7 @@
  * @module views/home
  */
 
-import { CATS, ALL_CAT_IDS, LV, COUNT_CHOICES, RANKS, RANK_MIN_SEEN } from '../config.js';
+import { CATS, ALL_CAT_IDS, LV, COUNT_CHOICES, RANKS, RANK_MIN_ANSWERS } from '../config.js';
 import { Q, catCount } from '../data.js';
 import { state, save, resetAll, catStats, pool, currentRank } from '../store.js';
 import { MODES, start, activeSession } from '../session.js';
@@ -30,20 +30,20 @@ function kpis() {
 function rankCard() {
   const r = currentRank();
   if (!r.ready) {
-    const seen = RANK_MIN_SEEN - r.remaining;
+    const done = RANK_MIN_ANSWERS - r.remaining;
     return `
     <div class="rank-card rank-tier-none">
       <span class="rank-cap">現在の格付け</span>
       <b class="rank-name">判定中</b>
-      <div class="rank-bar" role="progressbar" aria-label="格付けまでの進み具合" aria-valuemin="0" aria-valuemax="${RANK_MIN_SEEN}" aria-valuenow="${seen}">
-        <i style="width:${pct(seen, RANK_MIN_SEEN)}%"></i>
+      <div class="rank-bar" role="progressbar" aria-label="格付けまでの進み具合" aria-valuemin="0" aria-valuemax="${RANK_MIN_ANSWERS}" aria-valuenow="${done}">
+        <i style="width:${pct(done, RANK_MIN_ANSWERS)}%"></i>
       </div>
       <p class="rank-note">あと <b>${r.remaining}問</b> 解くと格付けされます</p>
     </div>`;
   }
   const rank = RANKS[r.index], next = RANKS[r.index - 1];
   const note = next
-    ? `次の「${next.label}」まであと <b>${next.min - r.rate}%</b>（苦手を${r.need}問解き直して正解すると到達）`
+    ? `次の「${next.label}」まであと <b>${next.min - r.rate}%</b>（あと${r.need}問続けて正解すると到達）`
     : '最高ランクです。苦手を解き直して維持しましょう';
   // しきい値の目盛り（0% は除く）
   const ticks = RANKS.filter(x => x.min > 0).map(x => `<span class="tick" style="left:${x.min}%"></span>`).join('');
@@ -51,10 +51,10 @@ function rankCard() {
     <div class="rank-card rank-tier-${rank.tier}">
       <span class="rank-cap">現在の格付け</span>
       <b class="rank-name"><span class="medal" aria-hidden="true"></span>${rank.label}</b>
-      <div class="rank-bar" role="meter" aria-label="直近の正答率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.rate}">
+      <div class="rank-bar" role="meter" aria-label="格付けの正答率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.rate}">
         <i style="width:${r.rate}%"></i>${ticks}
       </div>
-      <p class="rank-note">直近の正答率 <b>${r.rate}%</b>・${note}</p>
+      <p class="rank-note">${r.recent ? `直近${r.n}回` : '累計'}の正答率 <b>${r.rate}%</b>・${note}</p>
     </div>`;
 }
 

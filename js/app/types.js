@@ -82,10 +82,12 @@
  * いまの格付け（ホーム画面・結果画面）。
  * @typedef {object} CurrentRank
  * @property {boolean} ready     格付けが出ているか（解いた問題が足りなければ false）
- * @property {number} remaining  格付けが出るまでに解く必要がある問題の数
- * @property {number} rate       各問題の直近の回答の正答率（%）
+ * @property {number} remaining  格付けが出るまでに必要な回答の回数
+ * @property {number} rate       回答 1 回ごとに数えた正答率（%）。直近 RANK_WINDOW 回（履歴が足りなければ累計）
  * @property {number} index      RANKS の添字（0 が最上位、未判定なら -1）
- * @property {number} need       1 つ上のランクに届くまでに、苦手を解き直して正解する必要がある問題の数
+ * @property {number} need       1 つ上のランクに届くまでに、続けて正解する必要がある回数
+ * @property {number} n          rate のもとになった回答の回数
+ * @property {boolean} recent    rate が直近の履歴によるものか（false なら履歴を残す前からの累計）
  */
 
 /**
@@ -93,6 +95,7 @@
  * @typedef {object} AppState
  * @property {number} ver                           保存形式のバージョン
  * @property {Record<string, QuestionRecord>} q     問題 ID → 学習記録
+ * @property {(0 | 1)[]} log                        格付け用の回答の履歴（1 = 正解、古い順、最大 RANK_WINDOW 件）
  * @property {Settings} set
  * @property {Session | null} session
  */

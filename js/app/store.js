@@ -3,7 +3,7 @@
  * @module store
  */
 
-import { ALL_CAT_IDS, CAT, RANKS, RANK_MIN_SEEN, rankIndex } from './config.js';
+import { ALL_CAT_IDS, CAT, RANKS, RANK_MIN_ANSWERS, RANK_WINDOW, rankIndex } from './config.js';
 import { Q, BY_ID } from './data.js';
 import { pct } from './util.js';
 
@@ -25,6 +25,7 @@ const LEGACY_CATS = ['java', 'spring', 'sql', 'htmlcss', 'js', 'web'];
 const initialState = () => ({
   ver: VERSION,
   q: {},
+  log: [],
   set: { cats: [...ALL_CAT_IDS], count: 10, lv: 0, known: [...ALL_CAT_IDS] },
   session: null,
 });
@@ -95,6 +96,9 @@ export function record(id, choice) {
   r.n++;
   if (correct) r.ok++;
   r.last = correct;
+  // 格付け用の回答の履歴（古いものから押し出す）
+  state.log.push(correct ? 1 : 0);
+  if (state.log.length > RANK_WINDOW) state.log.splice(0, state.log.length - RANK_WINDOW);
 }
 
 /**
@@ -147,21 +151,43 @@ export function catStats(catId) {
 }
 
 /**
- * いまの格付け（全分野）。各問題の直近の回答の正答率（習得 ÷ 解いた問題）で判定するので、
- * 苦手を解き直して正解すると上がる。解いた問題が RANK_MIN_SEEN 未満のあいだは判定しない。
+ * いまの格付け（全分野）。回答 1 回ごとに数えた正答率（正解した回数 ÷ 回答した回数）で判定する。
+ * 解き直して正解しても前の不正解は消えない（30 問中 10 問間違えて解き直すと 30/40）。
+ * 判定は直近 RANK_WINDOW 回の回答で行い、回答が RANK_MIN_ANSWERS 回に満たないあいだは判定しない。
+ * 回答の履歴（state.log）を残す前の記録しかない場合は、履歴がたまるまで累計の回数で判定する。
  * @returns {CurrentRank}
  */
 export function currentRank() {
-  const { seen, mastered, weak } = catStats();
-  const rate = pct(mastered, seen);
-  if (seen < RANK_MIN_SEEN) return { ready: false, remaining: RANK_MIN_SEEN - seen, rate, index: -1, need: 0 };
+  const log = state.log;
+  let n, ok;
+  if (log.length >= RANK_MIN_ANSWERS) {
+    n = log.length;
+    ok = log.reduce((a, b) => a + b, 0);
+  } else {
+    n = 0; ok = 0;
+    for (const r of Object.values(state.q)) { n += r.n; ok += r.ok; }
+  }
+  const rate = pct(ok, n);
+  if (n < RANK_MIN_ANSWERS) return { ready: false, remaining: RANK_MIN_ANSWERS - n, rate, index: -1, need: 0, n, recent: false };
   const index = rankIndex(rate);
+  const recent = log.length >= RANK_MIN_ANSWERS;
   let need = 0;
   if (index > 0) {
-    // 苦手を正解に変えると mastered が増える（seen は変わらない）。苦手をすべて直せば 100% なので必ず届く
-    while (need < weak && pct(mastered + need, seen) < RANKS[index - 1].min) need++;
+    // 続けて正解したときの正答率を順に計算する（直近の履歴なら、古い回答が押し出される）
+    const goal = RANKS[index - 1].min;
+    const sim = recent ? [...log] : null;
+    let k = ok, m = n;
+    while (pct(k, m) < goal && need < 10000) {
+      need++;
+      if (sim) {
+        sim.push(1);
+        if (sim.length > RANK_WINDOW) sim.shift();
+        m = sim.length;
+        k = sim.reduce((a, b) => a + b, 0);
+      } else { k++; m++; }
+    }
   }
-  return { ready: true, remaining: 0, rate, index, need };
+  return { ready: true, remaining: 0, rate, index, need, n, recent };
 }
 
 /**
