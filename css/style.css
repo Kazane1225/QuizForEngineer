@@ -92,17 +92,47 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .rank-from{font-weight:700;color:var(--soft);margin-right:8px}
 .rank-change .rank-head{justify-content:flex-start}
 
-/* metro map */
-.map{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding-top:6px}
-.map::before{content:"";position:absolute;left:5.5%;right:5.5%;top:28px;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--java) 0 11.1%,var(--spring) 11.1% 22.2%,var(--thymeleaf) 22.2% 33.3%,var(--sql) 33.3% 44.4%,var(--htmlcss) 44.4% 55.6%,var(--js) 55.6% 66.7%,var(--security) 66.7% 77.8%,var(--arch) 77.8% 88.9%,var(--web) 88.9% 100%)}
-.st{position:relative;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px 6px;min-height:44px;border-radius:12px}
-.st .dot{width:34px;height:34px;border-radius:50%;background:var(--bg);border:7px solid var(--c);transition:transform .15s,background .15s}
-.st[aria-pressed=true] .dot{background:var(--c);transform:scale(1.2)}
-.st[aria-pressed=false] .dot{border-color:color-mix(in srgb,var(--c) 40%,var(--bg))}
-.st[aria-pressed=false] b{color:var(--soft)}
-.st b{font-size:14px;font-weight:800;text-align:center;line-height:1.25}
-.st small{font-size:13px;color:var(--soft)}
-@media(max-width:640px){.map{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.map::before{display:none}}
+/* 分野の選択：ブランチの図。選んだ分野のブランチが main に合流する */
+.branches{--mw:128px;position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) var(--mw);padding-bottom:30px}
+.branches::before{content:"";position:absolute;left:calc((100% - var(--mw)) / var(--n) / 2);right:calc(var(--mw) - 20px);bottom:30px;height:4px;border-radius:2px;background:var(--ink)}
+.br{position:relative;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px 0;border-radius:12px;min-height:44px}
+.br b{font-size:14px;font-weight:800;text-align:center;line-height:1.25;min-height:2.5em;display:flex;align-items:flex-end}
+.br small{font-size:13px;color:var(--soft)}
+.br .dot{margin-top:4px;width:22px;height:22px;border-radius:50%;background:var(--c);border:4px solid var(--c);transition:background .15s}
+.br .wire{align-self:stretch;margin-left:calc(50% - 2px);flex:1;min-height:28px;border-left:4px solid var(--c);border-bottom:4px solid var(--c);border-bottom-left-radius:14px}
+.br[aria-pressed=false] b{color:var(--soft)}
+.br[aria-pressed=false] .dot{background:var(--card);border-color:color-mix(in srgb,var(--c) 45%,var(--card))}
+.br[aria-pressed=false] .wire{flex:0 0 14px;min-height:0;margin-bottom:auto;border-bottom:0;border-radius:0;border-left:3px dashed color-mix(in srgb,var(--c) 45%,var(--card))}
+.br.just[aria-pressed=true] .wire{animation:wire-down .3s ease-out}
+@keyframes wire-down{from{clip-path:inset(0 0 100% 0)}}
+.trunk-label{position:absolute;left:calc((100% - var(--mw)) / var(--n) / 2 - 2px);bottom:4px;font:700 12px ui-monospace,Consolas,monospace;color:var(--soft)}
+.merge{position:absolute;right:0;bottom:0;width:var(--mw);height:60px}
+.merge i{position:absolute;left:12px;bottom:22px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.merge span{position:absolute;left:40px;bottom:12px;font:700 12px/1.45 ui-monospace,Consolas,monospace;color:var(--soft);white-space:nowrap}
+/* マージの演出：ブランチが main の色に染まり、マージコミットが弾む */
+.branches.merging .br[aria-pressed=true] .wire{animation:wire-merge .35s ease-in forwards}
+.branches.merging .br[aria-pressed=true] .dot{animation:dot-merge .35s ease-in forwards}
+.branches.merging .merge i{animation:merge-pop .3s .35s ease-out both}
+.branches.merging .merge span{color:var(--ink)}
+@keyframes wire-merge{to{border-color:var(--ink)}}
+@keyframes dot-merge{to{background:var(--ink);border-color:var(--ink)}}
+@keyframes merge-pop{50%{transform:scale(1.5);background:var(--ink)}to{background:var(--ink)}}
+@media(max-width:640px){
+  .branches{--mw:0px;grid-template-columns:minmax(0,1fr);padding:0 0 40px}
+  .branches::before{left:auto;right:18px;top:19px;bottom:26px;width:4px;height:auto}
+  .br{flex-direction:row;gap:10px;padding:0 40px 0 0;min-height:38px;height:38px;border-radius:8px}
+  .br .dot{order:-1;margin:0;width:18px;height:18px}
+  .br b{text-align:left;min-height:0;display:block}
+  .br .wire{flex:1;align-self:stretch;height:auto;min-height:0;margin:17px -22px 0 4px;border-left:0;border-bottom:0;border-top:4px solid var(--c);border-right:4px solid var(--c);border-radius:0 14px 0 0}
+  .br[aria-pressed=false] .wire{flex:0 0 26px;height:auto;margin:17px auto 0 4px;border:0;border-top:3px dashed color-mix(in srgb,var(--c) 45%,var(--card))}
+  .br.just[aria-pressed=true] .wire{animation-name:wire-right}
+  @keyframes wire-right{from{clip-path:inset(0 100% 0 0)}}
+  .trunk-label{display:none}
+  .merge{width:auto;left:0;height:40px}
+  .merge i{left:auto;right:10px;bottom:8px}
+  .merge span{left:auto;right:42px;bottom:10px}
+  .merge span br{display:none}
+}
 
 /* panels */
 .panel{background:var(--card);border-radius:18px;padding:20px;margin-bottom:22px}

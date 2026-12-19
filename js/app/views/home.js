@@ -51,10 +51,36 @@ function rankCard() {
     </div>`;
 }
 
+/** 直前に ON/OFF を切り替えた分野（その線だけ伸び縮みさせる） */
+let justToggled = '';
+/** マージの演出中か */
+let merging = false;
+
+/** 出題設定で出題される問題数 */
+function mergeCount() {
+  const n = pool().length;
+  return Math.min(state.set.count || n, n);
+}
+
+/**
+ * 選んだ分野のブランチを main にマージする演出をしてから出題を始める。
+ * 演出中にもう一度押されたり、動きを減らす設定なら、すぐ始める。
+ * @param {ModeId} mode
+ */
+function mergeAndStart(mode) {
+  const el = document.querySelector('.branches');
+  if (merging || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) { merging = false; return start(mode); }
+  merging = true;
+  el.classList.add('merging');
+  setTimeout(() => { if (merging) { merging = false; start(mode); } }, 650);
+}
+
 /** 出題する分野の欄：見出し・一括選択のボタン・分野の ON/OFF を切り替える路線図 */
 function categoryField() {
   const { cats } = state.set;
   const all = cats.length === CATS.length;
+  const just = justToggled;
+  justToggled = '';
   return `
     <div class="field cat-field" role="group" aria-labelledby="cat-label">
       <div class="field-head">
@@ -66,11 +92,13 @@ function categoryField() {
           <button class="btn small sub" data-allcats="0" ${cats.length ? '' : 'disabled'}>すべて外す</button>
         </div>
       </div>
-      <div class="map">
+      <div class="branches" style="--n:${CATS.length}">
         ${CATS.map(c => `
-          <button class="st" style="--c:var(--${c.id})" data-cat="${c.id}" aria-pressed="${cats.includes(c.id)}">
-            <span class="dot"></span><b>${c.name}</b><small>${catCount(c.id)}問</small>
+          <button class="br ${just === c.id ? 'just' : ''}" style="--c:var(--${c.id})" data-cat="${c.id}" aria-pressed="${cats.includes(c.id)}">
+            <b>${c.name}</b><small>${catCount(c.id)}問</small><span class="dot"></span><span class="wire"></span>
           </button>`).join('')}
+        <span class="trunk-label">main</span>
+        <span class="merge"><i></i><span>${cats.length ? `merge ${cats.length} <br>→ ${mergeCount()}問` : 'nothing to merge'}</span></span>
       </div>
     </div>`;
 }
@@ -161,6 +189,7 @@ function onClick(t) {
   const s = state.set;
   if (d.cat) {
     const id = /** @type {import('../types.js').CategoryId} */ (d.cat);
+    justToggled = id;
     return updateSettings(() => { s.cats = s.cats.includes(id) ? s.cats.filter(c => c !== id) : [...s.cats, id]; });
   }
   if (d.allcats) return updateSettings(() => { s.cats = d.allcats === '1' ? [...ALL_CAT_IDS] : []; });
@@ -173,7 +202,7 @@ function onClick(t) {
   }
   if (d.notecat) return setNotesCategory(d.notecat); // 遷移はリンクの href に任せる
   if (d.mode === 'resume') return go('quiz');
-  if (d.mode) return start(/** @type {ModeId} */ (d.mode));
+  if (d.mode) return mergeAndStart(/** @type {ModeId} */ (d.mode));
   if (t.id === 'wipe') {
     return confirmBox('学習記録をリセットしますか？', '正答率・苦手・ブックマークがすべて消えます。元に戻せません。', 'リセットする', () => {
       resetAll();

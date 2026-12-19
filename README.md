@@ -76,4 +76,4 @@ node tools/validate-data.mjs
 
 CSS や JS を変更したら、`index.html` の `?v=` の数字（`style.css` と `boot.js` の 2 か所）を上げるとブラウザのキャッシュが更新されます。JS は `boot.js` が同じ数字を全モジュールに付けます。JS のファイルを追加したときは `js/boot.js` の `MODULES` にも追加してください。
 
-分野を追加するときは、`js/data/<分野>.js` を作り、`js/app/config.js` の `CATS`・`js/app/data.js` の import・`js/boot.js` の `MODULES`・`css/style.css` の色変数と路線図に追加します。
+分野を追加するときは、`js/data/<分野>.js` を作り、`js/app/config.js` の `CATS`・`js/app/data.js` の import・`js/boot.js` の `MODULES`・`css/style.css` の色変数に追加します。
