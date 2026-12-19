@@ -1,4 +1,4 @@
-/* Quiz for Engineer - app */
+/* エンジニア格付けチェック - app */
 (() => {
 'use strict';
 
@@ -92,7 +92,7 @@ function viewHome() {
   app.innerHTML = `
   <section class="hero">
     <div>
-      <h1>エンジニア技術クイズ</h1>
+      <h1>エンジニア<span class="nowrap">格付けチェック</span></h1>
       <p class="lead">Java / Spring Boot / PostgreSQL / HTML・CSS / JavaScript・jQuery / Web・Git の全${Q.length}問。答えるたびに、正解の理由・ほかの選択肢が違う理由・コード例・覚えるポイントが出ます。</p>
     </div>
     <div class="kpis">

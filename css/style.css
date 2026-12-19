@@ -23,11 +23,12 @@ code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace}
 /* header */
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .logo{font:900 18px Figtree,sans-serif;white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:10px}
-.logo-dot{width:20px;height:20px;border-radius:50%;border:5px solid var(--java);box-shadow:12px 0 0 -5px var(--sql)}
+.logo-dot{flex:none;width:20px;height:20px;border-radius:50%;border:5px solid var(--java);box-shadow:12px 0 0 -5px var(--sql)}
 .top nav{display:flex;gap:4px}
 .top nav a{white-space:nowrap;text-decoration:none;font-weight:700;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 .top nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
-@media(max-width:420px){.logo{font-size:15px}.top nav a{padding:10px 10px;font-size:14px}}
+@media(max-width:420px){.top{padding:10px 12px}.logo{font-size:13px;gap:8px;overflow:hidden}.top nav a{padding:8px 9px;font-size:13px}}
+.nowrap{white-space:nowrap}
 main{max-width:1180px;margin:0 auto;padding:28px 16px 48px}
 .foot{max-width:1180px;margin:0 auto;padding:20px 16px 40px;color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
 .loading{color:var(--soft)}
