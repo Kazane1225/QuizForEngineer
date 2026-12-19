@@ -6,7 +6,7 @@ Java / Spring Boot / Thymeleaf / PostgreSQL / HTML・CSS / JavaScript・jQuery /
 
 ## できること
 
-- 9分野・全210問（基礎・応用の2段階）
+- 9分野・全361問（基礎・応用の2段階）
 - 答えるたびに、正解・解説・選択肢ごとの解説・コード例・「ここだけ覚える」を表示
 - 出題モード：ランダム出題／苦手だけ／未回答だけ／ブックマーク／模擬試験（30問・25分）
 - 分野・問題数・難易度の絞り込み
@@ -31,6 +31,7 @@ js/app/dialog.js         確認ダイアログ
 js/app/types.js          JSDoc の型定義
 js/app/views/*.js        画面（home / quiz / result / notes）
 js/data/*.js             分野ごとの問題データ
+tools/                   問題データのチェック用スクリプト（Node.js）
 ```
 
 ビルドは不要です。静的ファイルをそのまま配信します。ES Modules を使うので、`index.html` をファイルとして直接開くのではなく、下の方法でサーバー経由で開いてください。
@@ -63,6 +64,14 @@ http://localhost:5173 を開きます。
   pt: `ここだけ覚える（一行のまとめ）`
 }
 ```
+
+問題を追加・修正したら、次のコマンドで形式（id の重複、選択肢が 4 つあるか、正解の位置など）をチェックできます。
+
+```
+node tools/validate-data.mjs
+```
+
+`node tools/list-questions.mjs` で全問題の一覧（id・問題文・正解）を出力できます。ほかの問題と内容が重複していないかの確認に使います。
 
 CSS や JS を変更したら、`index.html` の `?v=` の数字（`style.css` と `boot.js` の 2 か所）を上げるとブラウザのキャッシュが更新されます。JS は `boot.js` が同じ数字を全モジュールに付けます。JS のファイルを追加したときは `js/boot.js` の `MODULES` にも追加してください。
 

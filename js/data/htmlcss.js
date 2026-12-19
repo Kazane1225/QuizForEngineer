@@ -291,4 +291,290 @@ h2 + p      /* C */`,
   why: [`正しい。`, `文字コードの指定。`, `標準モードの宣言。`, `検索結果の説明文。`],
   pt: `レスポンシブには viewport の meta タグが必須。`
 },
+{
+  id: 'htmlcss-023',
+  lv: 1,
+  q: `HTML の先頭に {{<!DOCTYPE html>}} を書き忘れると、どうなる？`,
+  opts: [`ページが表示されなくなる`, `JavaScript が動かなくなる`, `ブラウザが互換モード（quirks mode）で表示し、レイアウトが崩れることがある`, `文字化けする`],
+  a: 2,
+  exp: `{{<!DOCTYPE html>}} は「最新の標準仕様どおりに表示してほしい」という宣言です。これがないと、ブラウザは古いサイト向けの**互換モード（quirks mode）**で表示します。
+
+互換モードでは、ボックスの大きさの計算や表の中の文字サイズなどが標準モードと異なり、CSS が思ったとおりに効かない原因になります。ページ自体は表示されるので気づきにくいのが厄介です。文字化けを防ぐのは {{<meta charset="utf-8">}} で、head のできるだけ先頭に書きます。`,
+  why: [`表示はされるので気づきにくい。`, `JavaScript は動く。`, `正しい。`, `文字化け対策は meta charset。`],
+  ex: `<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ページ名</title>
+</head>`,
+  pt: `DOCTYPE がないと互換モード。先頭に <!DOCTYPE html>、head の最初に meta charset。`
+},
+{
+  id: 'htmlcss-024',
+  lv: 2,
+  q: `{{<a href="..." target="_blank" rel="noopener">}} の {{rel="noopener"}} の役割は？`,
+  opts: [`リンクを新しいタブで開く`, `開いた先のページから {{window.opener}} 経由で元のページを操作できないようにする`, `検索エンジンにリンク先を評価させない`, `リンク先にリファラー（遷移元 URL）を送らない`],
+  a: 1,
+  exp: `{{target="_blank"}} で開いたページは、昔のブラウザでは {{window.opener}} から元のタブを参照でき、{{opener.location = '偽サイト'}} のように元のタブを勝手にフィッシングサイトへ書き換えられる危険がありました（リバースタブナビング）。{{noopener}} はこの参照を切ります。
+
+現在の主要ブラウザは {{target="_blank"}} だけでも noopener として扱いますが、意図を明示するために書いておくのが一般的です。{{noreferrer}} はリファラーを送らない指定（noopener の効果も含む）、{{nofollow}} は検索エンジン向けの指定です。`,
+  why: [`それは target="_blank" の役割。`, `正しい。`, `それは nofollow。`, `それは noreferrer。`],
+  pt: `noopener = 開いた先から元のタブを操作させない。新しいタブで開くのは target。`
+},
+{
+  id: 'htmlcss-025',
+  lv: 2,
+  q: `画像の読み込みが終わった瞬間に下の文章がガクッとずれる。HTML でできる対策は？`,
+  opts: [`{{<img>}} に {{width}} と {{height}} 属性を書いておく`, `{{<img>}} に {{alt}} を書く`, `画像を {{<div>}} の背景にする`, `画像のファイル名を短くする`],
+  a: 0,
+  exp: `width / height 属性がないと、ブラウザは画像を読み込むまで大きさがわからず、高さ 0 で配置してから読み込み後に広げます。これが**レイアウトシフト**で、読んでいる位置がずれたり、押そうとしたボタンが動いたりします（Core Web Vitals の CLS という指標）。
+
+width / height 属性があれば、ブラウザは読み込み前から縦横比を計算して場所を確保します。CSS で {{width: 100%; height: auto;}} のように可変サイズにしていても、属性の縦横比が使われるので効果があります。`,
+  why: [`正しい。`, `alt は代替テキストで、大きさには関係しない。`, `背景にしても大きさの問題は解決しないうえ、alt も付けられなくなる。`, `ファイル名は関係ない。`],
+  ex: `<img src="photo.jpg" alt="社屋の外観" width="800" height="600">
+<style>
+  img { max-width: 100%; height: auto; }
+</style>`,
+  pt: `img には width / height 属性を書いて、読み込み前に場所を確保する。`
+},
+{
+  id: 'htmlcss-026',
+  lv: 1,
+  q: `表（{{<table>}}）の見出しセルの書き方として適切なのは？`,
+  opts: [`{{<td>}} を CSS で太字にする`, `{{<caption>}} に各列の見出しを書く`, `見出しは表の外に {{<div>}} で並べる`, `{{<th scope="col">}} を使い、列の見出しであることを示す`],
+  a: 3,
+  exp: `表の見出しセルは {{<th>}}、データのセルは {{<td>}} で書きます。{{scope="col"}} は列の見出し、{{scope="row"}} は行の見出しであることを表し、スクリーンリーダーが「どの見出しのデータか」を読み上げられるようになります。
+
+見出し行は {{<thead>}}、データ部分は {{<tbody>}} で囲むと構造がはっきりし、CSS や JavaScript でも扱いやすくなります。{{<caption>}} は表全体のタイトルです。見た目だけ太字にしても、見出しという意味は伝わりません。`,
+  why: [`見た目だけで、見出しという意味が伝わらない。`, `caption は表全体のタイトル。`, `表とのつながりが失われる。`, `正しい。`],
+  ex: `<table>
+  <caption>社員一覧</caption>
+  <thead>
+    <tr><th scope="col">氏名</th><th scope="col">部署</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>山田</td><td>営業部</td></tr>
+  </tbody>
+</table>`,
+  pt: `見出しは th（scope で方向）、データは td。thead / tbody で構造化。`
+},
+{
+  id: 'htmlcss-027',
+  lv: 1,
+  q: `URL が {{/users/edit/5}} の画面の HTML に {{<link rel="stylesheet" href="css/style.css">}} と書いたら、CSS が読み込まれなかった（ファイルは {{/css/style.css}} にある）。原因は？`,
+  opts: [`相対パスなので、今のページの URL を基準に {{/users/edit/css/style.css}} を読みに行っている`, `link タグは body の中にしか書けない`, `CSS のファイル名に style は使えない`, `{{rel="stylesheet"}} だけでは足りず、{{type="text/css"}} が必須`],
+  a: 0,
+  exp: `{{/}} で始まらないパスは**相対パス**で、今のページの URL のディレクトリを基準に解決されます。{{/users/edit/5}} の画面なら {{/users/edit/}} が基準になり、{{/users/edit/css/style.css}} を読みに行って 404 になります。同じ HTML でも、{{/users}} の画面では {{/css/style.css}} になって読み込めるため、「画面によって CSS が効かない」という形で見つかることが多いです。
+
+{{/css/style.css}} のように {{/}} から始まるルート相対パスで書くと、どの画面からでも同じファイルを指します。Thymeleaf では {{th:href="@{/css/style.css}"}} と書くと、コンテキストパスも自動で付きます。開発者ツールの Network タブで、実際にどの URL を読みに行って 404 になっているかを確認できます。`,
+  why: [`正しい。`, `link は通常 head に書く。原因ではない。`, `ファイル名に制限はない。`, `HTML5 では type は省略できる。`],
+  ex: `<link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">`,
+  pt: `/ で始まらないパスは今の URL 基準。静的ファイルは /css/... や @{/css/...} で指す。`
+},
+{
+  id: 'htmlcss-028',
+  lv: 1,
+  q: `ファイルをアップロードするフォームを作ったが、サーバー（Spring の {{MultipartFile}}）でファイルを受け取れない。form に必要な指定は？`,
+  code: `<form action="/upload" method="post">
+  <input type="file" name="file">
+  <button>送信</button>
+</form>`,
+  opts: [`{{method="get"}} にする`, `{{enctype="multipart/form-data"}} を付ける`, `{{<input type="file">}} に {{value}} 属性を付ける`, `{{enctype="application/json"}} を付ける`],
+  a: 1,
+  exp: `form の {{enctype}} のデフォルトは {{application/x-www-form-urlencoded}} で、この形式ではファイルの中身は送られず、ファイル名だけが送られます。ファイルを送るには、{{method="post"}} と {{enctype="multipart/form-data"}} の両方が必要です。
+
+Spring Boot では {{MultipartFile}} 型の引数で受け取れます。なお、1 ファイルの上限はデフォルトで 1MB なので、大きなファイルを扱うときは {{spring.servlet.multipart.max-file-size}} を設定します。`,
+  why: [`GET ではファイルの中身を送れない。`, `正しい。`, `セキュリティのため、file の入力欄の値は HTML や JavaScript から設定できない。`, `form の enctype に JSON は指定できない。`],
+  ex: `<form action="/upload" method="post" enctype="multipart/form-data">
+  <input type="file" name="file">
+  <button>送信</button>
+</form>
+
+@PostMapping("/upload")
+public String upload(@RequestParam("file") MultipartFile file) { ... }`,
+  pt: `ファイルの送信は method="post" と enctype="multipart/form-data" の両方が必要。`
+},
+{
+  id: 'htmlcss-029',
+  lv: 2,
+  q: `チェックボックス {{<input type="checkbox" name="mailOk">}} を**チェックせずに**送信したとき、サーバーに届くのは？`,
+  opts: [`{{mailOk=false}}`, `{{mailOk=}}（空文字）`, `{{mailOk=off}}`, `mailOk という項目自体が送信されない`],
+  a: 3,
+  exp: `チェックボックスは、**チェックされているときだけ** name=値 が送信されます（value 属性がなければ値は {{on}}）。チェックされていないときは項目そのものが送られません。
+
+そのため「チェックを外して更新したのに、サーバー側では前の値（true）のまま」という不具合が起きがちです。Thymeleaf の {{th:field}} を使うと {{_mailOk}} という hidden の入力欄が自動で追加され、Spring は「_mailOk はあるのに mailOk がない」ことから false と判断してくれます。`,
+  why: [`false という値は送られない。`, `空文字も送られない。`, `off は送られない（チェック時の値は on）。`, `正しい。`],
+  pt: `未チェックのチェックボックスは送信されない。th:field なら hidden で補ってくれる。`
+},
+{
+  id: 'htmlcss-030',
+  lv: 2,
+  q: `次の select は {{required}} なのに、「選択してください」のまま送信できてしまう。原因は？`,
+  code: `<select name="pref" required>
+  <option>選択してください</option>
+  <option value="13">東京都</option>
+  <option value="27">大阪府</option>
+</select>`,
+  opts: [`select には required が使えないから`, `1 つ目の option に {{value=""}} がなく、文字列「選択してください」が値になっているから`, `option に selected が付いていないから`, `name 属性が英語だから`],
+  a: 1,
+  exp: `option に {{value}} 属性がないと、**表示されている文字列がそのまま値**として扱われます。この例では「選択してください」という空でない値になるので、required のチェックを通ってしまい、サーバーにも pref=選択してください が送られます。
+
+未選択を表す option には {{value=""}} を付けます。先頭の option の値が空なら、required の select で未選択として扱われ、送信前にエラーになります。`,
+  why: [`select でも required は使える。`, `正しい。`, `selected がなければ先頭が選ばれるだけで、原因ではない。`, `name の文字は関係ない。`],
+  ex: `<select name="pref" required>
+  <option value="">選択してください</option>
+  <option value="13">東京都</option>
+</select>`,
+  pt: `value のない option は表示文字列が値になる。未選択用は value=""。`
+},
+{
+  id: 'htmlcss-031',
+  lv: 1,
+  q: `親要素に指定すると、何もしなくても子要素に**継承される**プロパティは？`,
+  opts: [`{{border}}`, `{{margin}}`, `{{color}}`, `{{background-color}}`],
+  a: 2,
+  exp: `{{color}}・{{font-size}}・{{font-family}}・{{line-height}} など**文字に関するプロパティ**の多くは子孫に継承されます。そのため body に font-family を 1 回書けばページ全体に効きます。
+
+{{border}}・{{margin}}・{{padding}}・{{width}}・{{background}} など**箱に関するプロパティ**は継承されません（背景は親が透けて見えているだけです）。なお、input や button などのフォーム部品はブラウザ側で文字の指定を持っているため、親の font を引き継がせたいときは {{font: inherit}} を指定します。`,
+  why: [`border は継承されない。`, `margin は継承されない。`, `正しい。`, `継承されない。子の背景が透明なので親の色が見えているだけ。`],
+  pt: `文字系（color・font）は継承、箱系（border・margin・background）は継承されない。`
+},
+{
+  id: 'htmlcss-032',
+  lv: 1,
+  q: `CSS 変数（カスタムプロパティ）の使い方として正しいのは？`,
+  code: `:root { --main-color: #0066cc; }`,
+  opts: [`{{color: $main-color;}}`, `{{color: var(main-color);}}`, `{{color: @main-color;}}`, `{{color: var(--main-color);}}`],
+  a: 3,
+  exp: `カスタムプロパティは {{--}} で始まる名前で定義し、{{var(--名前)}} で使います。{{:root}}（html 要素）に定義すると、継承によってページ全体で使えます。{{var(--main-color, #333)}} のように、未定義のときの代わりの値も書けます。
+
+{{$}} は Sass、{{@}} は Less の変数の書き方で、ビルド時に値に置き換わります。CSS 変数はブラウザ上で生きているので、メディアクエリや JavaScript で値を変えると、使っている箇所すべてに反映されます。`,
+  why: [`Sass の書き方。`, `-- まで含めて名前。`, `Less の書き方。`, `正しい。`],
+  ex: `:root { --main-color: #0066cc; --gap: 16px; }
+.btn { background: var(--main-color); margin: var(--gap); }
+.dark { --main-color: #66aaff; }  /* この中だけ色が変わる */`,
+  pt: `--名前 で定義、var(--名前) で使う。実行時に変更できる。`
+},
+{
+  id: 'htmlcss-033',
+  lv: 2,
+  q: `横並びのレイアウトで、{{flex: 1}} を指定したメイン領域に長い URL や {{white-space: nowrap}} の文字があると、画面からはみ出してしまう。一般的な対策は？`,
+  code: `.layout { display: flex; }
+.side   { width: 200px; }
+.main   { flex: 1; }`,
+  opts: [`{{.main}} に {{min-width: 0}} を指定する`, `{{.main}} に {{flex-shrink: 0}} を指定する`, `{{.layout}} に {{flex-wrap: nowrap}} を指定する`, `{{.side}} に {{flex: 1}} を指定する`],
+  a: 0,
+  exp: `Flex アイテムの {{min-width}} の初期値は {{auto}} で、**中身の最小幅より小さく縮まない**という動きになります。そのため、折り返せない長い文字列や nowrap の文字、幅の広い表があると、flex: 1 でもアイテムが中身に合わせて広がり、親からはみ出します。
+
+{{min-width: 0}}（縦方向なら {{min-height: 0}}）を指定すると中身より小さく縮めるようになり、その中で {{text-overflow: ellipsis}} や {{overflow: auto}} が効くようになります。{{overflow: hidden}} などを指定した場合も同じ効果があります。`,
+  why: [`正しい。`, `縮まないようにする指定なので逆効果。`, `nowrap は初期値で、変化しない。`, `サイドも伸び縮みするだけで、はみ出しは直らない。`],
+  pt: `Flex アイテムがはみ出す → min-width: 0。初期値 auto は中身より縮まない。`
+},
+{
+  id: 'htmlcss-034',
+  lv: 2,
+  q: `{{.child { height: 50%; } }} を指定したのに高さが変わらない。よくある原因は？`,
+  code: `<div class="parent">
+  <div class="child">...</div>
+</div>`,
+  opts: [`height には % が使えないから`, `% は画面の高さが基準だから`, `子要素が div だから`, `親要素の高さが指定されておらず、中身で決まる（auto）から`],
+  a: 3,
+  exp: `height の % は**親要素（包含ブロック）の高さ**が基準です。親の高さが auto（中身の高さで決まる）だと、基準が決まらないので % の指定は auto 扱いになり、効きません。
+
+親に {{height: 400px}} のような高さを指定するか、親を Flex / Grid にして子を伸ばす方法がよく使われます。画面の高さを基準にしたいなら {{vh}}（スマホのアドレスバーを考慮するなら {{dvh}}）を使います。width の % は親の幅が決まっていることが多いので、普通に効きます。`,
+  why: [`% は使える。親の高さが決まっていれば効く。`, `それは vh。`, `要素の種類は関係ない。`, `正しい。`],
+  pt: `height の % は親の高さが決まっていないと効かない。画面基準なら vh / dvh。`
+},
+{
+  id: 'htmlcss-035',
+  lv: 2,
+  q: `{{grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))}} と {{auto-fill}} の違いが表れるのはどんなとき？`,
+  opts: [`子要素が多く、何行にもなるとき`, `子要素が少なく、1 行に空きの列が残るとき`, `画面幅が 200px 未満のとき`, `子要素に width を指定したとき`],
+  a: 1,
+  exp: `どちらも「入るだけ列を作る」指定ですが、子要素が少なくて列が余ったときの扱いが違います。
+
+**auto-fill** は空の列も残すので、子要素は 1 列分の幅のまま左に寄ります。**auto-fit** は空の列を 0 幅につぶすので、1fr の子要素が伸びて行いっぱいに広がります。子要素が何行にもわたって並ぶときは、空の列がないので見た目は同じです。カード一覧で「少ないときも幅をそろえたい」なら auto-fill、「少ないときは広げたい」なら auto-fit を選びます。`,
+  why: [`空きの列がないので同じ見た目になる。`, `正しい。`, `どちらも最小幅 200px の 1 列になる。`, `width の有無で違いが出るわけではない。`],
+  pt: `auto-fill = 空の列を残す、auto-fit = 空の列をつぶして伸ばす。`
+},
+{
+  id: 'htmlcss-036',
+  lv: 1,
+  q: `{{.title { text-overflow: ellipsis; } }} だけでは長いタイトルが「…」にならない。一緒に必要な指定は？`,
+  opts: [`{{overflow: hidden}} と {{white-space: nowrap}}`, `{{display: inline}}`, `{{font-size}}`, `{{word-break: break-all}}`],
+  a: 0,
+  exp: `{{text-overflow: ellipsis}} は「はみ出して隠れた部分を … で表す」指定なので、まず文字が**はみ出して**（{{white-space: nowrap}} で折り返さない）、**隠れている**（{{overflow: hidden}}）状態にする必要があります。要素はブロック・inline-block など幅を持てるものにします。
+
+2 行以上で省略したいときは、{{display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;}} の組み合わせがよく使われます。Flex の中で効かないときは、親の Flex アイテムに {{min-width: 0}} も必要です。`,
+  why: [`正しい。`, `インライン要素は幅を持てないので効かない。`, `文字サイズは関係ない。`, `折り返してしまうので、はみ出さない。`],
+  ex: `.title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}`,
+  pt: `省略記号は overflow: hidden ＋ white-space: nowrap ＋ text-overflow: ellipsis の 3 点セット。`
+},
+{
+  id: 'htmlcss-037',
+  lv: 1,
+  q: `サイズがばらばらの商品画像を {{width: 200px; height: 200px;}} の枠に、**縦横比を崩さず枠いっぱいに**表示したい（はみ出た部分は切れてよい）。img に指定するのは？`,
+  opts: [`{{object-fit: contain}}`, `{{object-fit: fill}}`, `{{object-fit: cover}}`, `{{background-size: cover}}`],
+  a: 2,
+  exp: `{{object-fit}} は img や video の中身を、要素の枠にどう収めるかを指定します。{{cover}} は縦横比を保ったまま枠を埋め、はみ出た部分を切り取ります。{{contain}} は縦横比を保って全体が収まるように縮めるので、余白ができます。初期値の {{fill}} は枠に合わせて引き伸ばすので、画像がゆがみます。
+
+{{object-position}} で切り取る位置（初期値は中央）も調整できます。{{background-size}} は背景画像用のプロパティで、img 要素の中身には効きません。`,
+  why: [`全体が収まるが余白ができる。`, `初期値。縦横比が崩れてゆがむ。`, `正しい。`, `背景画像用で、img には効かない。`],
+  ex: `.thumb {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+}`,
+  pt: `cover = 埋める（切れる）、contain = 収める（余白）、fill = 引き伸ばす（ゆがむ）。`
+},
+{
+  id: 'htmlcss-038',
+  lv: 1,
+  q: `「クリックすると枠線が出て見た目が悪い」という理由で {{button:focus { outline: none; } }} を書いた。何が問題？`,
+  opts: [`ボタンがクリックできなくなる`, `キーボードで操作する人が、今どこにフォーカスがあるかわからなくなる`, `ボタンの色が変わらなくなる`, `特に問題はない`],
+  a: 1,
+  exp: `フォーカスの枠線（フォーカスリング）は、Tab キーで操作する人が「今どこを操作しているか」を知るための目印です。単に消すと、キーボード利用者は画面のどこにいるかわからなくなります。
+
+{{:focus-visible}} を使うと、キーボード操作のときなど、ブラウザが目印を出すべきと判断したときだけスタイルを当てられます。マウスでボタンをクリックしたときは通常マッチしないので、「クリック時の枠線は気になるが、キーボード操作では表示したい」という要望を両立できます。消す場合も、必ず代わりの見た目を用意します。`,
+  why: [`クリックはできる。`, `正しい。`, `色には関係ない。`, `アクセシビリティ上の大きな問題になる。`],
+  ex: `button:focus-visible {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px;
+}`,
+  pt: `outline: none で終わらせない。:focus-visible でキーボード用の目印を残す。`
+},
+{
+  id: 'htmlcss-039',
+  lv: 1,
+  q: `アイコンだけのボタン {{<button type="button"><svg>…</svg></button>}} を、スクリーンリーダーで「閉じる」ボタンと読み上げさせる方法は？`,
+  opts: [`{{role="button"}} を追加する`, `{{tabindex="0"}} を追加する`, `{{alt="閉じる"}} を button に追加する`, `{{aria-label="閉じる"}} を button に追加する`],
+  a: 3,
+  exp: `文字のないボタンは、スクリーンリーダーで何のボタンか伝わりません。{{aria-label}} で、見た目には出ない名前を付けられます（aria-label は見えるテキストより優先されるので、文字のあるボタンには付けず、そのテキストを名前にします）。
+
+{{<button>}} はもともとボタンの役割を持ち、キーボードでフォーカスもできるので、{{role="button"}} や {{tabindex="0"}} は不要です。ARIA は「HTML の要素で表せないときに補うもの」で、まずは適切な要素を使うのが原則です。{{alt}} は img などの属性で、button には使えません。`,
+  why: [`button はもともとボタンの役割を持つ。`, `button はもともとフォーカスできる。`, `alt は button の属性ではない。`, `正しい。`],
+  pt: `文字のないボタンには aria-label で名前を付ける。ARIA より先に適切な要素を使う。`
+},
+{
+  id: 'htmlcss-040',
+  lv: 1,
+  q: `一覧の各行に {{<button id="delete">削除</button>}} を出力し、jQuery で {{$('#delete').on('click', ...)}} と書いた。どうなる？`,
+  opts: [`すべての行のボタンが反応する`, `最初の行のボタンだけが反応する`, `最後の行のボタンだけが反応する`, `エラーになり、どのボタンも反応しない`],
+  a: 1,
+  exp: `{{id}} はページ内で**一意**でなければなりません。同じ id が複数あると HTML として不正で、{{$('#delete')}} や {{document.getElementById()}} は最初の 1 つしか取得しません。エラーも出ないので気づきにくい不具合です。
+
+Thymeleaf の {{th:each}} などで繰り返し出力する要素には {{class}} を使い、どの行かは {{data-id}} などの属性で区別します。label の for も最初の 1 つにしか関連付かないので、入力欄の id も行ごとに変える必要があります。`,
+  why: [`id セレクタは 1 つしか取得しない。`, `正しい。`, `最初の 1 つが取得される。`, `エラーにはならないので気づきにくい。`],
+  ex: `<button type="button" class="js-delete" data-id="42">削除</button>
+
+$('.js-delete').on('click', function () {
+  const id = $(this).data('id');
+});`,
+  pt: `id はページ内で一意。繰り返す要素は class ＋ data 属性で区別する。`
+},
 ]};

@@ -340,4 +340,294 @@ ELSE を省略して、どれにも当てはまらない場合は NULL になり
   why: [`正しい。`, `タイムゾーン名は保存されない。`, `精度は同じ（マイクロ秒）。`, `日付だけは date 型。`],
   pt: `迷ったら timestamptz（内部は UTC）。`
 },
+{
+  id: 'sql-024',
+  lv: 2,
+  q: `「全ユーザーと、その支払い済みの注文」を出したいのに、注文のないユーザーが結果から消えてしまう。原因は？`,
+  code: `SELECT u.name, o.id
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.id
+WHERE o.status = 'paid';`,
+  opts: [`右側の表の条件を WHERE に書いたため、NULL の行が除外されて INNER JOIN と同じ結果になった`, `LEFT JOIN は注文のないユーザーを返さない仕様だから`, `WHERE と LEFT JOIN は同時に使えないから`, `o.status にインデックスがないから`],
+  a: 0,
+  exp: `LEFT JOIN で相手がいない行は、orders 側の列がすべて NULL になります。そのあと WHERE で {{o.status = 'paid'}} を評価すると、NULL との比較は unknown なので、その行は除外されます。結果として**注文のないユーザーが消え、INNER JOIN と同じ結果**になります。
+
+右側の表に対する絞り込みは、JOIN の **ON 句**に書きます。ON に書くと「結合する相手を選ぶ条件」になり、相手が見つからない左側の行も NULL 付きで残ります。WHERE は結合が終わったあとの結果全体を絞る、という違いです。`,
+  why: [`正しい。`, `LEFT JOIN 自体は左の行を全部残す。`, `一緒に使える。条件の置き場所の問題。`, `インデックスは結果の内容には影響しない。`],
+  ex: `SELECT u.name, o.id
+FROM users u
+LEFT JOIN orders o
+  ON o.user_id = u.id
+ AND o.status = 'paid';   -- 右側の条件は ON に書く`,
+  pt: `LEFT JOIN の右側の条件は ON に書く。WHERE に書くと INNER JOIN 化する。`
+},
+{
+  id: 'sql-025',
+  lv: 1,
+  q: `金額（円や税込価格など）を保存する列の型として最も適切なのは？`,
+  opts: [`{{double precision}}`, `{{real}}`, `{{numeric}}（例：{{numeric(12, 2)}}）`, `{{varchar}}`],
+  a: 2,
+  exp: `{{real}} や {{double precision}} は**浮動小数点数**で、0.1 のような値を 2 進数で正確に表せません。{{SELECT 0.1::float8 + 0.2::float8}} は 0.30000000000000004 になり、合計や比較で 1 円ずれるといった不具合の原因になります。
+
+{{numeric}}（{{decimal}} も同じ）は 10 進数で正確に計算できるので、お金や数量など誤差が許されない値に使います。整数の円だけなら {{bigint}} でも構いません。Java 側は {{double}} ではなく {{BigDecimal}} で受け取ります。`,
+  why: [`浮動小数点なので誤差が出る。`, `double よりさらに精度が低い浮動小数点。`, `正しい。`, `文字列では計算や大小比較が正しくできない。`],
+  ex: `SELECT 0.1::float8 + 0.2::float8;    -- 0.30000000000000004
+SELECT 0.1::numeric + 0.2::numeric;  -- 0.3`,
+  pt: `お金は numeric（Java は BigDecimal）。float / double は使わない。`
+},
+{
+  id: 'sql-026',
+  lv: 1,
+  q: `middle_name が NULL のとき、{{first_name || ' ' || middle_name}} の結果は？`,
+  opts: [`first_name に空白を付けた文字列`, `NULL`, `first_name だけ`, `エラーになる`],
+  a: 1,
+  exp: `PostgreSQL の文字列連結演算子 {{||}} は、どれか 1 つでも NULL があると**結果全体が NULL** になります。表示用の氏名を作ったら名前ごと空欄になった、という不具合の典型です。
+
+NULL を空文字として扱いたいときは {{COALESCE(middle_name, '')}} で置き換えるか、NULL を無視して連結する {{concat()}} / {{concat_ws()}} を使います。{{concat_ws(' ', a, b, c)}} は区切り文字を指定でき、NULL の要素は区切りごと飛ばします。`,
+  why: [`NULL を含む連結は文字列にならない。`, `正しい。`, `NULL を無視するのは concat() の動き。`, `エラーにはならない。`],
+  ex: `SELECT 'Taro' || ' ' || NULL;           -- NULL
+SELECT concat('Taro', ' ', NULL);        -- 'Taro '
+SELECT concat_ws(' ', 'Taro', NULL, 'Sato');  -- 'Taro Sato'`,
+  pt: `|| は NULL が 1 つでもあれば NULL。NULL を無視するなら concat / concat_ws。`
+},
+{
+  id: 'sql-027',
+  lv: 1,
+  q: `PostgreSQL で {{SELECT 5 / 2;}} を実行した結果は？`,
+  opts: [`2.5`, `3`, `2`, `エラーになる`],
+  a: 2,
+  exp: `整数同士の割り算は**整数の割り算**になり、小数部分は切り捨てられて 2 になります。四捨五入ではありません。
+
+達成率や平均単価のように小数が欲しい計算で、{{count_done / count_all * 100}} と書くと 0 になってしまう、というのがよくある不具合です。どちらかを {{numeric}} にキャストする（{{count_done::numeric / count_all}}）か、{{5 / 2.0}} のように小数を混ぜます。0 で割るとエラーになるので、{{NULLIF(count_all, 0)}} で分母を NULL にしておくのも定番です。`,
+  why: [`小数が欲しければ numeric にする必要がある。`, `四捨五入はされない。`, `正しい。`, `整数同士の割り算は有効。`],
+  ex: `SELECT 5 / 2;            -- 2
+SELECT 5::numeric / 2;   -- 2.5000000000000000
+SELECT ROUND(done::numeric / NULLIF(total, 0) * 100, 1) AS rate
+FROM progress;`,
+  pt: `整数 ÷ 整数は切り捨て。小数が欲しければ numeric にキャスト。`
+},
+{
+  id: 'sql-028',
+  lv: 1,
+  q: `本番 DB で {{UPDATE users SET status = 'inactive';}} を実行した。何が起きる？`,
+  opts: [`WHERE がないので構文エラーになる`, `確認メッセージが表示され、yes と答えるまで実行されない`, `先頭の 1 行だけが更新される`, `users の全行が更新される`],
+  a: 3,
+  exp: `WHERE のない UPDATE / DELETE は、**テーブルの全行**を対象にします。エラーも確認もなく実行され、psql などのオートコミットの状態ならその場で確定します。
+
+手作業でデータを直すときは、次の手順を習慣にします。
+1. まず同じ WHERE で SELECT して、対象の行と件数を確認する
+2. {{BEGIN;}} でトランザクションを開始してから UPDATE する
+3. 表示される件数（{{UPDATE 3}} など）が想定どおりか確認して COMMIT、違えば ROLLBACK`,
+  why: [`構文としては正しく、エラーにならない。`, `PostgreSQL は確認しない。`, `全行が対象になる。`, `正しい。`],
+  ex: `BEGIN;
+SELECT count(*) FROM users WHERE last_login < '2023-01-01';  -- 件数を確認
+UPDATE users SET status = 'inactive' WHERE last_login < '2023-01-01';
+-- UPDATE 42  ← 想定どおりなら
+COMMIT;      -- 違えば ROLLBACK;`,
+  pt: `WHERE なしの UPDATE / DELETE は全行が対象。手作業は BEGIN して件数を見てから COMMIT。`
+},
+{
+  id: 'sql-029',
+  lv: 2,
+  q: `在庫を「SELECT で読む → アプリで 1 減らす → UPDATE で書き戻す」処理を 2 人が同時に実行すると、在庫が 1 しか減らないことがある。対策として適切なのは？`,
+  code: `SELECT qty FROM stock WHERE item_id = 10;          -- 2 人とも 5 を読む
+UPDATE stock SET qty = 4 WHERE item_id = 10;       -- 2 人とも 4 を書く`,
+  opts: [`SELECT に {{FOR UPDATE}} を付けて、読んだ行をコミットまでロックする`, `SELECT に {{DISTINCT}} を付ける`, `UPDATE の前に {{COMMIT}} する`, `{{READ UNCOMMITTED}} にして未コミットの値も読めるようにする`],
+  a: 0,
+  exp: `これは**更新の消失（lost update）**と呼ばれる問題です。デフォルトの READ COMMITTED では、普通の SELECT は行をロックしないので、2 人が同じ値を読んで、それぞれ計算した値で上書きしてしまいます。
+
+{{SELECT ... FOR UPDATE}} は読んだ行に行ロックをかけ、ほかのトランザクションの UPDATE や FOR UPDATE をコミット（またはロールバック）まで待たせます。待たされた側は、ロック解除後の最新の値を読み直して処理を続けます。
+
+単純な加減算なら、{{UPDATE stock SET qty = qty - 1 WHERE item_id = 10 AND qty > 0}} のように **DB 側で計算する 1 文の UPDATE** にするのも確実な方法です。なお、FOR UPDATE は普通の SELECT はブロックしません。`,
+  why: [`正しい。`, `重複除去は関係ない。`, `コミットしても行はロックされず、2 人が同じ値を読む競合は防げない。`, `PostgreSQL では READ COMMITTED と同じ動きで、解決にならない。`],
+  ex: `BEGIN;
+SELECT qty FROM stock WHERE item_id = 10 FOR UPDATE;  -- ここで行ロック
+UPDATE stock SET qty = qty - 1 WHERE item_id = 10;
+COMMIT;`,
+  pt: `読んでから書く処理は FOR UPDATE でロックするか、UPDATE 1 文で計算する。`
+},
+{
+  id: 'sql-030',
+  lv: 2,
+  q: `{{CREATE INDEX ON orders (customer_id, created_at);}} の複合インデックスがある。このインデックスを**効率よく使えない**条件は？`,
+  opts: [`{{WHERE customer_id = 1}}`, `{{WHERE created_at >= '2024-04-01'}}`, `{{WHERE customer_id = 1 AND created_at >= '2024-04-01'}}`, `{{WHERE customer_id = 1 ORDER BY created_at}}`],
+  a: 1,
+  exp: `複合インデックスは、まず 1 列目で並べ、1 列目が同じものの中で 2 列目で並べた索引です。電話帳が「姓 → 名」の順に並んでいるのと同じで、姓がわからずに名だけで探すのは苦手です。
+
+そのため、**先頭の列（customer_id）を条件に含まない検索**では基本的に効率よく使えません（PostgreSQL 18 のスキップスキャンなど、条件によっては使える場合もありますが、設計の前提にはしません）。先頭列の条件だけ、先頭列＋2 列目の条件、先頭列で絞って 2 列目で並べる、はどれも得意です。
+
+列の順番は「等号（=）で絞る列を先に、範囲や並び替えに使う列を後に」が基本です。`,
+  why: [`先頭列の条件なので使える。`, `正しい。先頭列の条件がない。`, `先頭列 = と 2 列目の範囲。最も得意な形。`, `customer_id 内では created_at 順に並んでいるので、並び替えも省ける。`],
+  pt: `複合インデックスは先頭列から使う。= の列を先、範囲・並び替えの列を後に。`
+},
+{
+  id: 'sql-031',
+  lv: 1,
+  q: `{{EXPLAIN}} と {{EXPLAIN ANALYZE}} の違いとして正しいのは？`,
+  opts: [`EXPLAIN ANALYZE は統計情報を更新するだけで、SQL は実行しない`, `EXPLAIN ANALYZE は SQL を実際に実行し、実際の時間や行数も表示する`, `EXPLAIN は SELECT にしか使えない`, `どちらも実際に実行するが、表示の詳しさだけが違う`],
+  a: 1,
+  exp: `{{EXPLAIN}} は SQL を実行せずに、オプティマイザが選んだ**実行計画と見積もり**（cost、rows）を表示します。{{EXPLAIN ANALYZE}} は**実際に SQL を実行**し、見積もりに加えて実際にかかった時間と行数を表示します。
+
+見積もりの rows と実際の rows が大きくずれていたら、統計情報が古い（{{ANALYZE}} が必要）などの手がかりになります。
+
+注意点として、{{EXPLAIN ANALYZE}} を UPDATE や DELETE に使うと**本当にデータが変わります**。試すときは {{BEGIN;}} で囲んで最後に {{ROLLBACK;}} します。`,
+  why: [`統計情報の更新は単独の ANALYZE コマンド。EXPLAIN ANALYZE は実行する。`, `正しい。`, `INSERT / UPDATE / DELETE にも使える。`, `EXPLAIN だけなら実行しない。`],
+  ex: `BEGIN;
+EXPLAIN ANALYZE DELETE FROM logs WHERE created_at < '2023-01-01';
+ROLLBACK;  -- 実際に削除されてしまうので戻す`,
+  pt: `EXPLAIN は計画だけ、EXPLAIN ANALYZE は実際に実行する。更新系は ROLLBACK で囲む。`
+},
+{
+  id: 'sql-032',
+  lv: 1,
+  q: `{{WITH}} 句（CTE：共通テーブル式）の説明として正しいのは？`,
+  code: `WITH monthly AS (
+  SELECT user_id, SUM(amount) AS total
+  FROM orders
+  WHERE created_at >= '2024-04-01' AND created_at < '2024-05-01'
+  GROUP BY user_id
+)
+SELECT u.name, m.total
+FROM monthly m
+JOIN users u ON u.id = m.user_id
+WHERE m.total >= 10000;`,
+  opts: [`データベースに monthly というテーブルが作られ、あとから何度でも使える`, `セッションが終わるまで残る一時テーブルを作る`, `その SQL 文の中だけで使える、名前付きのサブクエリを定義する`, `再帰処理を書くときにしか使えない`],
+  a: 2,
+  exp: `CTE は、サブクエリに名前を付けて先に書いておける構文です。**その 1 つの SQL 文の中だけ**で有効で、実行が終われば消えます。サブクエリが入れ子になって読みにくいときに、処理を上から順に読める形に整理できます。
+
+1 つの WITH に複数の CTE をカンマ区切りで並べ、後の CTE から前の CTE を参照することもできます。PostgreSQL 12 以降は、1 回しか参照しない CTE は通常のサブクエリと同じように最適化されるので、性能を気にせず読みやすさのために使えます。`,
+  why: [`テーブルは作られない。`, `一時テーブルは CREATE TEMP TABLE。`, `正しい。`, `再帰（WITH RECURSIVE）以外でも普通に使う。`],
+  pt: `WITH = その文の中だけの名前付きサブクエリ。複雑な SQL を読みやすくする。`
+},
+{
+  id: 'sql-033',
+  lv: 2,
+  q: `部署テーブルが {{parent_id}} で親部署を参照する木構造になっている（階層の深さは不定）。ある部署の配下をすべて取得する方法として適切なのは？`,
+  opts: [`階層の数だけ自己結合（JOIN）を書く`, `{{WITH RECURSIVE}} で再帰的に子をたどる`, `{{CONNECT BY PRIOR}} を使う`, `{{GROUP BY ROLLUP(parent_id)}} を使う`],
+  a: 1,
+  exp: `深さが決まっていない階層（組織、カテゴリ、コメントのスレッドなど）をたどるには、**再帰 CTE（{{WITH RECURSIVE}}）**を使います。
+
+再帰 CTE は 2 つの部分を {{UNION ALL}} でつなぎます。
+1. 起点となる行を取る部分（例：id = 1 の部署）
+2. 直前に取れた行の子を取る部分（CTE 自身を参照する）
+
+2 の結果が 0 行になるまで繰り返されます。データに循環（A の親が B、B の親が A）があると終わらないので、深さの上限を条件に入れることもあります。`,
+  why: [`深さが不定だと書けない。`, `正しい。`, `Oracle 独自の構文で、PostgreSQL にはない。`, `小計・総計を出す集計用の機能。`],
+  ex: `WITH RECURSIVE sub AS (
+  SELECT id, name, parent_id, 1 AS depth
+  FROM departments WHERE id = 1          -- 起点
+  UNION ALL
+  SELECT d.id, d.name, d.parent_id, s.depth + 1
+  FROM departments d
+  JOIN sub s ON d.parent_id = s.id       -- 子をたどる
+)
+SELECT * FROM sub;`,
+  pt: `深さ不定の木構造は WITH RECURSIVE（起点 UNION ALL 子をたどる部分）。`
+},
+{
+  id: 'sql-034',
+  lv: 1,
+  q: `{{CREATE TABLE "UserInfo" (id INT);}} でテーブルを作ったあと、{{SELECT * FROM UserInfo;}} を実行するとどうなる？`,
+  opts: [`UserInfo テーブルの内容が返る`, `「relation "userinfo" does not exist」のエラーになる`, `大文字小文字を無視して "UserInfo" が使われる`, `空の結果が返る`],
+  a: 1,
+  exp: `PostgreSQL は、**ダブルクォートで囲まない識別子（テーブル名や列名）を小文字に変換**して扱います。{{UserInfo}} は {{userinfo}} として探されますが、実際のテーブル名は大文字を含む {{"UserInfo"}} なので見つかりません。
+
+ダブルクォートで作った名前は、以後ずっとダブルクォートで正確に書く必要があり不便です。PostgreSQL では、テーブル名・列名は **小文字のスネークケース（user_info）** にしてクォートしないのが定番です。なお、文字列の値はシングルクォート {{'...'}} で、ダブルクォートは識別子用です。`,
+  why: [`クォートなしの UserInfo は userinfo として探される。`, `正しい。`, `クォートした名前は大文字小文字が区別される。`, `テーブルが見つからずエラーになる。`],
+  pt: `クォートなしの識別子は小文字になる。名前は小文字スネークケースで付ける。`
+},
+{
+  id: 'sql-035',
+  lv: 1,
+  q: `score 列に NULL を含むテーブルで {{ORDER BY score DESC}} とした。PostgreSQL では NULL の行はどこに並ぶ？`,
+  opts: [`先頭`, `末尾`, `結果から除外される`, `毎回ランダムな位置`],
+  a: 0,
+  exp: `PostgreSQL は並び替えで **NULL をどの値よりも大きい**ものとして扱います。そのため昇順（ASC）では末尾、降順（DESC）では**先頭**に来ます。「点数の高い順」のランキングで、未採点の人が 1 位に表示される、という不具合になりがちです。
+
+{{ORDER BY score DESC NULLS LAST}} のように {{NULLS FIRST}} / {{NULLS LAST}} で明示できます。なお、MySQL は NULL を最小値として扱うので逆の並びになります。`,
+  why: [`正しい。降順では NULL が先頭。`, `それは昇順（ASC）のとき。`, `ORDER BY で行は除外されない。`, `並び順は決まっている。`],
+  ex: `SELECT name, score
+FROM results
+ORDER BY score DESC NULLS LAST;`,
+  pt: `PostgreSQL の NULL は最大扱い。DESC だと先頭に来るので NULLS LAST を付ける。`
+},
+{
+  id: 'sql-036',
+  lv: 2,
+  q: `{{created_at}}（timestamp 型、インデックスあり）から 2024 年 4 月分の注文を、漏れなく、かつインデックスを活かして取得する条件は？`,
+  opts: [`{{created_at BETWEEN '2024-04-01' AND '2024-04-30'}}`, `{{to_char(created_at, 'YYYY-MM') = '2024-04'}}`, `{{created_at BETWEEN '2024-04-01' AND '2024-04-30 23:59:59'}}`, `{{created_at >= '2024-04-01' AND created_at < '2024-05-01'}}`],
+  a: 3,
+  exp: `日時の範囲は「**開始以上・終了未満**」（半開区間）で書くのが基本です。
+
+{{'2024-04-30'}} は 4 月 30 日の 0 時 0 分 0 秒のことなので、BETWEEN で終わりを 4/30 にすると 30 日の 0 時以降の注文が漏れます。{{23:59:59}} まで書いても、timestamp はマイクロ秒まで持つので {{23:59:59.5}} のような行が漏れます。
+
+{{to_char}} や {{created_at::date}} のように列に関数をかけると、結果は正しくても created_at のインデックスが使われにくくなります。「翌月 1 日未満」なら、月末が 30 日か 31 日かを気にする必要もありません。`,
+  why: [`4 月 30 日の 0 時より後の注文が漏れる。`, `結果は正しいが、列に関数をかけているのでインデックスが効きにくい。`, `23:59:59 と 0 時の間の端数秒が漏れる。`, `正しい。`],
+  pt: `日時の範囲は「>= 開始 AND < 次の開始」。列には関数をかけない。`
+},
+{
+  id: 'sql-037',
+  lv: 1,
+  q: `employees（10 行、部署は 3 種類）に次の SQL を実行した。結果は何行？`,
+  code: `SELECT name, dept, salary,
+       SUM(salary) OVER (PARTITION BY dept) AS dept_total
+FROM employees;`,
+  opts: [`3 行`, `1 行`, `10 行`, `30 行`],
+  a: 2,
+  exp: `{{SUM(...) OVER (...)}} はウィンドウ関数としての SUM です。GROUP BY と違って**行をまとめず**、各行はそのまま残り、その行が属する部署の合計が横に付きます。そのため結果は元と同じ 10 行です。
+
+{{GROUP BY dept}} で SUM すると 1 部署 1 行（3 行）になり、個人の name は出せません。「各社員の給与と、部署合計に対する割合」のように、明細と集計を並べたいときにウィンドウ関数が便利です。OVER の中に ORDER BY を書くと累計になります。`,
+  why: [`それは GROUP BY dept の場合。`, `それは OVER () も GROUP BY もない単なる SUM の場合。`, `正しい。`, `行が掛け算で増えることはない。`],
+  ex: `SELECT name, dept, salary,
+       ROUND(salary * 100.0 / SUM(salary) OVER (PARTITION BY dept), 1) AS pct
+FROM employees;`,
+  pt: `集計関数 + OVER は行をまとめない。明細の横に集計値を付けられる。`
+},
+{
+  id: 'sql-038',
+  lv: 2,
+  q: `通常のビュー（VIEW）とマテリアライズドビュー（MATERIALIZED VIEW）の違いとして正しいのは？`,
+  opts: [`マテリアライズドビューは結果を保存しておき、元テーブルの変更は {{REFRESH}} するまで反映されない`, `マテリアライズドビューは元テーブルが変わると自動で即時に更新される`, `通常のビューは結果をディスクに保存している`, `マテリアライズドビューにはインデックスを作れない`],
+  a: 0,
+  exp: `通常のビューは **SQL に名前を付けたもの**で、データは持ちません。参照するたびに中の SQL が実行されるので、常に最新のデータが見えます。
+
+マテリアライズドビューは**実行結果をテーブルのように保存**します。重い集計を毎回しなくてよいので速い反面、元テーブルが変わっても自動では更新されず、{{REFRESH MATERIALIZED VIEW}} を実行した時点の内容になります。夜間バッチで更新する集計画面などに向いています。
+
+{{REFRESH ... CONCURRENTLY}} を使うと更新中も読み取りを止めずに済みますが、そのマテリアライズドビューにユニークインデックスが必要です。`,
+  why: [`正しい。`, `自動更新はされない。REFRESH が必要。`, `通常のビューはデータを持たない。`, `インデックスを作れる。`],
+  ex: `CREATE MATERIALIZED VIEW monthly_sales AS
+SELECT date_trunc('month', created_at) AS month, SUM(amount) AS total
+FROM orders GROUP BY 1;
+
+REFRESH MATERIALIZED VIEW monthly_sales;  -- 最新化`,
+  pt: `ビュー = 毎回実行（常に最新）。マテビュー = 結果を保存（REFRESH が必要）。`
+},
+{
+  id: 'sql-039',
+  lv: 1,
+  q: `jsonb 型の data 列から name の値を**文字列（text）として**取り出す書き方は？`,
+  opts: [`{{data -> 'name'}}`, `{{data ->> 'name'}}`, `{{data.name}}`, `{{data['name'] AS text}}`],
+  a: 1,
+  exp: `jsonb の値を取り出す演算子は 2 種類あります。{{->}} は結果を **jsonb のまま**返し、{{->>}} は **text** で返します。
+
+{{->}} で取り出した文字列は {{"Sato"}} のようにダブルクォート付きの JSON 値なので、{{data -> 'name' = 'Sato'}} と比較するとエラーになったり、思った結果になりません。WHERE で文字列と比較したり画面に出したりするときは {{->>}} を使います。入れ子の中を続けてたどるときは {{->}} をつなぎ、最後だけ {{->>}} にします。`,
+  why: [`jsonb のまま返る。`, `正しい。`, `列名.キーの書き方はできない。`, `添字 data['name']（14 以降）は jsonb を返す。AS text は別名を付けるだけ。`],
+  ex: `SELECT data ->> 'name' AS name,
+       data -> 'address' ->> 'city' AS city
+FROM customers
+WHERE data ->> 'name' = 'Sato';`,
+  pt: `-> は jsonb、->> は text で取り出す。比較や表示は ->>。`
+},
+{
+  id: 'sql-040',
+  lv: 2,
+  q: `users は論理削除（deleted_at に日時を入れる）を採用している。「削除されていないユーザーの中で email を一意にする」には？`,
+  opts: [`{{ALTER TABLE users ADD UNIQUE (email);}}`, `{{CREATE INDEX ON users (email, deleted_at);}}`, `{{CREATE UNIQUE INDEX ON users (email) WHERE deleted_at IS NULL;}}`, `{{ALTER TABLE users ADD CHECK (deleted_at IS NULL);}}`],
+  a: 2,
+  exp: `インデックスに WHERE を付けると、条件に合う行だけを対象にした**部分インデックス**になります。UNIQUE と組み合わせると、「deleted_at が NULL の行の中でだけ email が一意」という制約を作れます。
+
+普通の UNIQUE 制約では、削除済みユーザーと同じ email で再登録できなくなります。部分インデックスは対象行が少ないぶんサイズも小さく、{{WHERE status = 'pending'}} のように一部の行だけをよく検索する場合の高速化にも使えます。`,
+  why: [`削除済みの行も含めて一意になり、同じ email で再登録できない。`, `UNIQUE ではないので重複を防げない。`, `正しい。`, `削除済みの行が存在できなくなる。`],
+  pt: `「条件付きで一意」は部分ユニークインデックス（CREATE UNIQUE INDEX ... WHERE）。`
+},
 ]};

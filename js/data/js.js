@@ -343,4 +343,348 @@ const settings = JSON.parse(localStorage.getItem('settings') || '{}');`,
   why: [`正しい。`, `text は要素の中のテキスト。input の値ではない。`, `jQuery オブジェクトには value プロパティがない。`, `html は要素の中の HTML。`],
   pt: `入力値は {{val()}}。jQuery は引数なしで取得、ありで設定。`
 },
+{
+  id: 'js-023',
+  lv: 1,
+  q: `出力は？`,
+  code: `const nums = [10, 9, 1, 2];
+nums.sort();
+console.log(nums);`,
+  opts: [`[1, 2, 9, 10]`, `[10, 9, 2, 1]`, `[1, 10, 2, 9]`, `[10, 9, 1, 2]`],
+  a: 2,
+  exp: `{{sort()}} は比較関数を渡さないと、要素を**文字列に変換して辞書順**で並べます。'10' は '1' で始まるので '2' より前になり、{{[1, 10, 2, 9]}} になります。数値として並べるには {{sort((a, b) => a - b)}} のように比較関数を渡します。
+
+また、{{sort()}} は**元の配列を書き換えます**（戻り値も同じ配列）。元の配列を残したいときは {{[...nums].sort(...)}} でコピーしてから並べるか、新しい配列を返す {{toSorted()}} を使います。`,
+  why: [`数値順にするには比較関数が必要。`, `降順にはならない。`, `正しい。文字列として比較される。`, `sort は元の配列を並べ替える。`],
+  ex: `const asc = [...nums].sort((a, b) => a - b);   // [1, 2, 9, 10]、nums はそのまま
+const desc = nums.toSorted((a, b) => b - a);    // [10, 9, 2, 1]`,
+  pt: `数値の sort は比較関数 {{(a, b) => a - b}} が必須。sort は元の配列を変更する。`
+},
+{
+  id: 'js-024',
+  lv: 1,
+  q: `{{user}} に {{address}} プロパティがないとき、{{user.address?.city}} の結果は？`,
+  code: `const user = { name: 'Sato' };
+console.log(user.address?.city);`,
+  opts: [`TypeError になる`, `undefined`, `null`, `空文字 ''`],
+  a: 1,
+  exp: `{{?.}}（**オプショナルチェーン**）は、左側が null か undefined のとき、エラーにせずその場で undefined を返します。{{user.address.city}} と書くと、undefined の city を読もうとして TypeError（Cannot read properties of undefined）になります。
+
+API のレスポンスなど、途中のプロパティがないかもしれないときに使います。{{??}} と組み合わせると、ないときの値も指定できます。ただし、必ずあるはずのプロパティにまで付けると、データの不備に気づけなくなるので付けすぎに注意します。`,
+  why: [`?. を付けているのでエラーにならない。`, `正しい。`, `null ではなく undefined を返す。`, `空文字にはならない。`],
+  ex: `const city = user.address?.city ?? '未登録';
+const len = res.items?.length ?? 0;
+user.onSave?.();   // 関数があるときだけ呼ぶ`,
+  pt: `{{?.}} は途中が null / undefined なら undefined を返す。{{??}} と組み合わせて使う。`
+},
+{
+  id: 'js-025',
+  lv: 1,
+  q: `結果が {{NaN}} になるのは？`,
+  opts: [`{{Number('')}}`, `{{parseInt('12px')}}`, `{{Number(' 42 ')}}`, `{{Number('abc')}}`],
+  a: 3,
+  exp: `{{Number()}} は文字列全体を数値に変換し、数値として読めない文字が含まれていると {{NaN}} になります。前後の空白は無視され、**空文字は 0** になる点に注意します。入力欄が空のまま {{Number(val)}} すると 0 として扱われてしまうので、未入力チェックは別に行います。
+
+{{parseInt()}} は先頭から読める所まで数値にするので、{{'12px'}} は 12 になります。{{parseInt}} は小数を切り捨てるので、小数を扱うなら {{Number()}} か {{parseFloat()}} を使います。変換できたかどうかは {{Number.isNaN()}} で確認します。`,
+  why: [`空文字は 0 になる。`, `先頭の 12 まで読んで 12。`, `前後の空白は無視されて 42。`, `正しい。`],
+  ex: `const val = $('#price').val().trim();
+if (val === '' || Number.isNaN(Number(val))) {
+  alert('数値を入力してください');
+}`,
+  pt: `Number は全体を変換（'' は 0）、parseInt は先頭から読む。判定は {{Number.isNaN}}。`
+},
+{
+  id: 'js-026',
+  lv: 1,
+  q: `次の関数で {{findUser(users, 2)}} を呼ぶと、id が 2 のユーザーが存在しても {{null}} が返る。理由は？`,
+  code: `function findUser(users, id) {
+  users.forEach(u => {
+    if (u.id === id) return u;
+  });
+  return null;
+}`,
+  opts: [`forEach の中の return はコールバック関数を抜けるだけで、findUser からは返らないため`, `=== では id を比較できないため`, `アロー関数の中では return が使えないため`, `forEach は配列の最後の要素しか処理しないため`],
+  a: 0,
+  exp: `{{forEach}} に渡したアロー関数は**別の関数**です。その中の {{return}} はコールバックの 1 回分を終えるだけで、forEach はそのまま次の要素へ進み、最後に findUser の {{return null}} が実行されます。また forEach は {{break}} で途中終了することもできません。
+
+条件に合う要素を探すなら {{find()}}（見つからなければ undefined）を使います。途中で抜けたいループは {{for...of}} で書けば、{{break}} や {{return}} がそのまま使えます。「1 つでも条件に合うか」は {{some()}}、「すべて合うか」は {{every()}} が使えます。`,
+  why: [`正しい。`, `数値同士なので === で比較できる。`, `return は使えるが、コールバックを抜けるだけ。`, `forEach はすべての要素を処理する。`],
+  ex: `function findUser(users, id) {
+  return users.find(u => u.id === id) ?? null;
+}`,
+  pt: `forEach は return / break で抜けられない。探すなら find、途中で抜けるなら for...of。`
+},
+{
+  id: 'js-027',
+  lv: 1,
+  q: `出力は？`,
+  code: `const colors = ['red', 'blue'];
+for (const c in colors) {
+  console.log(c);
+}`,
+  opts: [`red blue`, `0 1`, `undefined undefined`, `エラーになる`],
+  a: 1,
+  exp: `{{for...in}} はオブジェクトの**キー（プロパティ名）**を列挙します。配列に使うとインデックスが**文字列**の '0'、'1' として取り出されます。
+
+配列の**値**を順に取り出すのは {{for...of}} です。for...in は配列に使うと、追加されたプロパティまで列挙されたり、インデックスが文字列になったりするので、配列には使いません。インデックスも必要なら {{for (const [i, c] of colors.entries())}} と書けます。`,
+  why: [`値を取り出すのは for...of。`, `正しい。インデックス（文字列）が出る。`, `キーは取り出せている。`, `文法上の問題はない。`],
+  ex: `for (const c of colors) console.log(c);   // red blue
+for (const [i, c] of colors.entries()) console.log(i, c);   // 0 'red' / 1 'blue'`,
+  pt: `配列の値は for...of。for...in はオブジェクトのキー用。`
+},
+{
+  id: 'js-028',
+  lv: 1,
+  q: `入力欄 #a に 10、#b に 20 を入力した。{{total}} の値は？`,
+  code: `const total = $('#a').val() + $('#b').val();`,
+  opts: [`30`, `NaN`, `'1020'`, `エラーになる`],
+  a: 2,
+  exp: `{{val()}} が返す入力欄の値は、数字を入力しても**文字列**です。{{+}} は片方でも文字列なら**文字列の連結**になるので、'10' + '20' は '1020' です。
+
+数値として計算するには、先に {{Number()}} で変換します。{{-}} や {{*}} は文字列を数値に変換して計算するため、{{'10' - '5'}} は 5 になり、足し算だけ結果が違うという分かりにくいバグになりがちです。`,
+  why: [`文字列のままなので足し算にならない。`, `数値に変換していないので NaN にもならない。`, `正しい。`, `文字列の連結なのでエラーにならない。`],
+  ex: `const total = Number($('#a').val()) + Number($('#b').val());   // 30`,
+  pt: `{{val()}} の値は文字列。計算の前に {{Number()}} で変換する。`
+},
+{
+  id: 'js-029',
+  lv: 1,
+  q: `jQuery の {{.each()}} のループを途中で終了するには、コールバックの中で何をする？`,
+  code: `$('.row').each(function (i) {
+  if ($(this).hasClass('error')) {
+    // ここでループを終了したい
+  }
+});`,
+  opts: [`{{break;}} と書く`, `{{return;}} と書く`, `{{return true;}} と書く`, `{{return false;}} と書く`],
+  a: 3,
+  exp: `{{.each()}} や {{$.each()}} のコールバックは関数なので、{{break}} は使えません（SyntaxError になります）。コールバックで **{{return false}}** を返すとループが終了します。
+
+{{return true}} や何も返さない {{return}} は、その要素の処理だけを終えて次の要素へ進みます（for 文の {{continue}} に相当）。{{.each()}} の中の {{this}} は jQuery オブジェクトではなく DOM 要素なので、jQuery のメソッドを使うときは {{$(this)}} で包みます。`,
+  why: [`関数の中なので break は使えない。`, `次の要素へ進むだけ（continue と同じ）。`, `次の要素へ進むだけ（continue と同じ）。`, `正しい。`],
+  pt: `.each は {{return false}} で終了、{{return true}} で次へ。中の this は {{$(this)}} で包む。`
+},
+{
+  id: 'js-030',
+  lv: 1,
+  q: `{{$('#usrName').val('Sato')}} を実行したが何も起きず、エラーも出ない。HTML の id は {{userName}} だった。jQuery の動きとして正しいのは？`,
+  opts: [`要素が見つからなくても空の jQuery オブジェクトが返り、メソッドを呼んでも何もしない`, `要素が見つからないと null が返り、エラーはコンソールに出ないだけ`, `似た id の要素を自動で探して設定する`, `要素が見つかるまで繰り返し探し続ける`],
+  a: 0,
+  exp: `jQuery はセレクタに一致する要素がなくても、**要素が 0 個の jQuery オブジェクト**を返します。それに対して {{val()}} や {{addClass()}} を呼んでもエラーにならず、何も起きません。そのため、id の書き間違いなどに気づきにくくなります。
+
+要素があるかどうかは {{.length}} で確認します。素の JavaScript の {{document.querySelector()}} は見つからないと {{null}} を返すので、続けてプロパティにアクセスすると TypeError になります。`,
+  why: [`正しい。`, `null ではなく空の jQuery オブジェクトが返る。`, `そのような機能はない。`, `探すのは 1 回だけ。`],
+  ex: `const $name = $('#userName');
+if ($name.length === 0) {
+  console.warn('#userName が見つかりません');
+}`,
+  pt: `jQuery は要素がなくてもエラーにならない。存在確認は {{.length}}。`
+},
+{
+  id: 'js-031',
+  lv: 1,
+  q: `{{new Date(2024, 1, 10)}} が表す日付は？`,
+  opts: [`2024 年 1 月 10 日`, `2024 年 2 月 10 日`, `2024 年 10 月 1 日`, `月の指定が不正なのでエラーになる`],
+  a: 1,
+  exp: `Date の**月は 0 始まり**です（0 = 1 月、11 = 12 月）。そのため 1 は 2 月を表します。{{getMonth()}} も 0〜11 を返すので、画面に表示するときは {{+ 1}} が必要です。一方、日（{{getDate()}}）は 1 始まりです。
+
+また、範囲外の値はエラーにならず繰り上がります。例えば {{new Date(2024, 1, 31)}} は 2 月 31 日 → 3 月 2 日になります。日付の計算や表示が多い場合は、サーバー側で整形した文字列を使うか、日付ライブラリの利用も検討します。`,
+  why: [`月は 0 始まりなので 1 は 2 月。`, `正しい。`, `引数の順番は年・月・日。`, `1 は正しい月の値（2 月）。`],
+  ex: `const d = new Date();
+const text = \`\${d.getFullYear()}/\${d.getMonth() + 1}/\${d.getDate()}\`;`,
+  pt: `Date の月は 0 始まり。表示するときは {{getMonth() + 1}}。`
+},
+{
+  id: 'js-032',
+  lv: 1,
+  q: `出力は？`,
+  code: `const total = 100;
+console.log('合計: \${total}円');`,
+  opts: [`合計: 100円`, `合計: undefined円`, `エラーになる`, `合計: \${total}円`],
+  a: 3,
+  exp: `{{\${...}}} で変数を埋め込めるのは、**バッククォート**（{{\`}}）で囲んだ**テンプレートリテラル**だけです。シングルクォートやダブルクォートの文字列では、{{\${total}}} はただの文字としてそのまま出力されます。
+
+テンプレートリテラルは改行もそのまま書けるので、HTML の組み立てにも便利です。ただし、ユーザー入力を埋め込んで {{.html()}} や {{innerHTML}} に渡すと XSS になるので、その場合は値をエスケープするか {{.text()}} を使います。`,
+  why: [`シングルクォートなので埋め込まれない。`, `変数を参照していないので undefined にもならない。`, `普通の文字列なのでエラーにならない。`, `正しい。`],
+  ex: `console.log(\`合計: \${total}円\`);   // 合計: 100円`,
+  pt: `\${} が使えるのはバッククォート（テンプレートリテラル）だけ。`
+},
+{
+  id: 'js-033',
+  lv: 2,
+  q: `3 つの API を並列に呼ぶ次のコードで、2 つ目の API だけが失敗した。どうなる？`,
+  code: `try {
+  const [users, items, orders] = await Promise.all([
+    fetchJson('/api/users'),
+    fetchJson('/api/items'),    // ← これが reject
+    fetchJson('/api/orders'),
+  ]);
+  render(users, items, orders);
+} catch (e) {
+  showError(e);
+}`,
+  opts: [`成功した users と orders だけで render が呼ばれる`, `すべての Promise が終わるまで待ってから、失敗した items だけ undefined で render が呼ばれる`, `Promise.all 全体が reject され、catch に入る（成功した結果は受け取れない）`, `失敗した API を自動で再実行する`],
+  a: 2,
+  exp: `{{Promise.all}} は、**すべて成功したら**結果を配列で返し、**1 つでも失敗するとその時点で全体が reject** されます。成功したほかの結果は受け取れません（他のリクエスト自体は止まらず進みます）。
+
+失敗があっても全部の結果を受け取りたいときは {{Promise.allSettled}} を使います。各結果が {{{ status: 'fulfilled', value }}} か {{{ status: 'rejected', reason }}} の形で返るので、個別に成否を判定できます。1 つずつ順に await するより、互いに依存しない処理は Promise.all で並列にした方が速くなります。`,
+  why: [`1 つでも失敗すると全体が失敗扱い。`, `それに近いのは allSettled（形式は違う）。`, `正しい。`, `再実行はしない。`],
+  ex: `const results = await Promise.allSettled([p1, p2, p3]);
+results.forEach(r => {
+  if (r.status === 'fulfilled') console.log(r.value);
+  else console.error(r.reason);
+});`,
+  pt: `Promise.all は 1 つ失敗で全体が失敗。全部の結果が欲しいなら allSettled。`
+},
+{
+  id: 'js-034',
+  lv: 2,
+  q: `出力の順番は？（{{save}} は Ajax で保存し、完了すると「saved」を出力する async 関数）`,
+  code: `const ids = [1, 2];
+ids.forEach(async id => {
+  await save(id);
+});
+console.log('done');`,
+  opts: [`saved saved done`, `done saved saved`, `saved done saved`, `done のみ（save は実行されない）`],
+  a: 1,
+  exp: `{{forEach}} はコールバックが返す Promise を**待ちません**。async のコールバックは最初の await で一時停止して Promise を返し、forEach はすぐ次の要素、そして次の行へ進みます。そのため、保存が終わる前に 'done' が出力されます。
+
+順番に 1 件ずつ待つなら {{for...of}} の中で await します。並列に実行してすべての完了を待つなら {{map}} で Promise の配列を作って {{Promise.all}} で await します。「全件保存したら画面を更新する」といった処理で、forEach + async を使うと完了前に次へ進んでしまうバグになります。`,
+  why: [`forEach は完了を待たない。`, `正しい。`, `2 件とも done より後に完了する。`, `save は呼ばれて実行される。`],
+  ex: `for (const id of ids) {
+  await save(id);          // 1 件ずつ順番に
+}
+await Promise.all(ids.map(id => save(id)));   // 並列に実行して全部待つ
+console.log('done');`,
+  pt: `forEach の中の await は待たれない。順番なら for...of、並列なら Promise.all + map。`
+},
+{
+  id: 'js-035',
+  lv: 2,
+  q: `出力は？`,
+  code: `function search({ page = 1, size = 20 } = {}) {
+  console.log(page, size);
+}
+search({ size: null });`,
+  opts: [`1 20`, `undefined null`, `エラーになる`, `1 null`],
+  a: 3,
+  exp: `分割代入や引数の**デフォルト値は、値が undefined のときだけ**使われます。page は渡されていない（undefined）ので 1 になりますが、size は {{null}} が明示的に渡されているので、デフォルト値の 20 は使われず null のままです。
+
+API のレスポンスなど null が入りうる値は、{{size ?? 20}} のように {{??}} で補います。また引数全体の {{= {}}} は、{{search()}} のように引数なしで呼ばれたときに、undefined を分割代入しようとして TypeError になるのを防ぐためのものです。`,
+  why: [`null は undefined ではないのでデフォルト値は使われない。`, `page にはデフォルト値の 1 が使われる。`, `オブジェクトを渡しているのでエラーにならない。`, `正しい。`],
+  ex: `function search({ page = 1, size } = {}) {
+  const pageSize = size ?? 20;   // null でも 20 になる
+}`,
+  pt: `デフォルト値は undefined のときだけ。null も補うなら {{??}}。`
+},
+{
+  id: 'js-036',
+  lv: 2,
+  q: `次のコードを実行するとどうなる？`,
+  code: `class Counter {
+  count = 0;
+  increment() {
+    this.count++;
+  }
+}
+const counter = new Counter();
+const inc = counter.increment;
+inc();`,
+  opts: [`this が undefined になり TypeError になる`, `counter.count が 1 になる`, `グローバル変数 count が 1 になる`, `inc は undefined なので何も起きない`],
+  a: 0,
+  exp: `通常の関数（メソッド）の {{this}} は、定義した場所ではなく**呼び出し方**で決まります。{{counter.increment()}} と呼べば this は counter ですが、メソッドを変数に取り出して {{inc()}} と呼ぶと、this を決めるオブジェクトがありません。クラスの中は strict モードなので this は undefined になり、{{this.count}} で TypeError になります。
+
+コールバックとしてメソッドを渡すとき（{{setTimeout(counter.increment, 1000)}}、{{$('#btn').on('click', counter.increment)}} など）も同じ問題が起きます。{{bind(counter)}} で this を固定するか、{{() => counter.increment()}} のようにアロー関数で包みます。`,
+  why: [`正しい。`, `this が counter にならない。`, `strict モードなので this は undefined。`, `関数は取り出せている。`],
+  ex: `setTimeout(() => counter.increment(), 1000);
+const inc = counter.increment.bind(counter);
+inc();   // counter.count が 1 になる`,
+  pt: `メソッドを取り出して呼ぶと this が失われる。bind かアロー関数で包む。`
+},
+{
+  id: 'js-037',
+  lv: 2,
+  q: `Spring Security を有効にしたアプリで、jQuery から {{$.ajax({ type: 'POST', ... })}} を送ると 403 になる。GET は成功する。よくある原因と対処は？`,
+  opts: [`POST はセッションを使えないので、毎回ログイン情報を送る`, `jQuery は POST に対応していないので fetch に書き換える`, `CSRF トークンが送られていない。meta タグなどからトークンを読み、リクエストヘッダーに付ける`, `サーバーの CORS 設定で POST を許可する`],
+  a: 2,
+  exp: `Spring Security は CSRF 対策が**標準で有効**で、POST・PUT・DELETE などの更新系リクエストに CSRF トークンがないと 403 を返します（GET は対象外）。Thymeleaf の {{th:action}} を付けた form は hidden でトークンが自動で埋め込まれますが、Ajax で独自に送るリクエストには自分で付ける必要があります。
+
+よくある方法は、Thymeleaf で meta タグにトークンとヘッダー名を出力し、JavaScript でそれを読んでリクエストヘッダー（既定は {{X-CSRF-TOKEN}}）に付けることです。{{$.ajaxSetup}} で共通設定にすると付け忘れを防げます。CSRF 対策を無効にして解決するのは避けます。`,
+  why: [`セッション（Cookie）は POST でも送られる。`, `jQuery でも POST はできる。原因は別。`, `正しい。`, `同じオリジンへのリクエストなので CORS は関係ない。`],
+  ex: `<!-- HTML（Thymeleaf） -->
+<meta name="_csrf" th:content="\${_csrf.token}">
+<meta name="_csrf_header" th:content="\${_csrf.headerName}">
+
+// JavaScript
+$.ajaxSetup({
+  headers: { [$('meta[name="_csrf_header"]').attr('content')]: $('meta[name="_csrf"]').attr('content') }
+});`,
+  pt: `Ajax の POST で 403 なら CSRF トークンを疑う。ヘッダーに付けて送る。`
+},
+{
+  id: 'js-038',
+  lv: 2,
+  q: `{{<script type="module" src="app.js">}} で読み込んだ app.js に {{function save() { ... }}} を定義した。HTML の {{<button onclick="save()">}} を押すとどうなる？`,
+  opts: [`save が正常に実行される`, `save is not defined（ReferenceError）になる`, `ページの読み込み時に 1 回だけ実行される`, `ボタンが自動で無効化される`],
+  a: 1,
+  exp: `**ES モジュール**（{{type="module"}}）の中で宣言した変数や関数は、そのモジュールの中だけで有効で、**グローバル（window）には登録されません**。HTML の {{onclick}} 属性はグローバルから関数を探すので、save が見つからずエラーになります。
+
+モジュールでは、HTML に onclick を書くのではなく、JavaScript 側で {{addEventListener}} や jQuery の {{on}} でイベントを登録します。ほかのファイルで使う関数は {{export}} / {{import}} で受け渡します。なお、モジュールは自動で {{defer}} と同じく HTML の解析後に実行され、strict モードになります。`,
+  why: [`モジュールの関数はグローバルにならない。`, `正しい。`, `onclick 属性はクリック時に評価される。`, `そのような動作はない。`],
+  ex: `// app.js（モジュール）
+function save() { ... }
+document.querySelector('#saveBtn').addEventListener('click', save);`,
+  pt: `モジュールの関数はグローバルにならない。onclick 属性ではなく JS 側でイベント登録する。`
+},
+{
+  id: 'js-039',
+  lv: 2,
+  q: `次のコードで、{{<span>}} の文字部分をクリックしたとき、{{e.target}} が指す要素は？`,
+  code: `<ul id="list">
+  <li class="item"><span>商品A</span> <button>削除</button></li>
+</ul>
+
+$('#list').on('click', '.item', function (e) {
+  console.log(e.target);
+});`,
+  opts: [`{{<ul id="list">}}`, `{{<li class="item">}}`, `{{document}}`, `{{<span>}}`],
+  a: 3,
+  exp: `{{e.target}} は**実際にクリックされた一番内側の要素**です。ここでは span をクリックしたので span になります。
+
+イベント委譲のハンドラで、セレクタ（{{.item}}）に一致した要素が欲しいときは、{{this}} か {{e.currentTarget}} を使います（jQuery の委譲では li になります）。ハンドラを登録した要素（ul）は {{e.delegateTarget}} です。e.target を使うと、子要素をクリックしたときだけ動きが変わるバグになりやすいので、行のデータ（data 属性など）は {{$(this)}} から取るようにします。`,
+  why: [`ハンドラを登録した要素（e.delegateTarget）。`, `それは this / e.currentTarget。`, `document は関係ない。`, `正しい。`],
+  ex: `$('#list').on('click', '.item', function (e) {
+  const id = $(this).data('id');   // クリック位置に関係なく li のデータ
+});`,
+  pt: `e.target = 実際にクリックされた要素、this / currentTarget = セレクタに一致した要素。`
+},
+{
+  id: 'js-040',
+  lv: 2,
+  q: `{{load}} は async 関数で、中でエラーが発生する。次のコードの動きとして正しいのは？`,
+  code: `async function load() {
+  throw new Error('fail');
+}
+
+try {
+  load();
+  console.log('OK');
+} catch (e) {
+  console.log('エラー');
+}`,
+  opts: [`'OK' が出力され、エラーは catch されない（未処理の Promise の reject になる）`, `'エラー' が出力される`, `'OK' と 'エラー' の両方が出力される`, `load の中でプログラム全体が停止する`],
+  a: 0,
+  exp: `async 関数は常に **Promise を返し**、中で throw したエラーは例外として外に飛ぶのではなく、**返した Promise の reject** になります。{{await}} を付けずに呼ぶと、try は Promise を受け取っただけで正常に終わるので、catch には入らず 'OK' が出力されます。reject は誰にも処理されず、コンソールに「Uncaught (in promise)」と表示されます。
+
+async 関数のエラーを try/catch で受けるには {{await load()}} と書きます（呼び出し側も async 関数にする）。await できない場所では {{load().catch(e => ...)}} で処理します。await の付け忘れは、エラーが握りつぶされたり、処理順がずれたりする原因になります。`,
+  why: [`正しい。`, `await していないので catch に入らない。`, `catch には入らない。`, `reject になるだけで全体は止まらない。`],
+  ex: `async function init() {
+  try {
+    await load();
+    console.log('OK');
+  } catch (e) {
+    console.log('エラー');
+  }
+}`,
+  pt: `async 関数のエラーは reject になる。try/catch で受けるなら await を付ける。`
+},
 ]};
