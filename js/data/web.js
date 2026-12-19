@@ -1,5 +1,6 @@
-/* Git・HTTP — 問題は末尾に追加し、id は重複しない新しい値にしてください */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'web', items: [
+/* Git・HTTP — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'web', items: [
 {
   id: 'web-013',
   lv: 1,
@@ -377,4 +378,4 @@ POST はパラメータをリクエストボディで送ります。データの
   why: [`正しい。`, `IP アドレスがわからないとリクエストは送れない。`, `TLS は TCP 接続のあと。`, `描画は最後。`],
   pt: `DNS → TCP → TLS → HTTP → 描画。つながらないときはどこで止まっているか切り分ける。`
 },
-]});
+]};

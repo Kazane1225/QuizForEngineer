@@ -1,6 +1,8 @@
-/* HTML / CSS — 問題は末尾に追加してください（順番が ID になります） */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'htmlcss', items: [
+/* HTML / CSS — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'htmlcss', items: [
 {
+  id: 'htmlcss-001',
   lv: 1,
   q: `{{width: 200px; padding: 20px; border: 5px solid;}} の要素に {{box-sizing: border-box}} を指定したとき、見た目の横幅は？`,
   opts: [`200px`, `240px`, `250px`, `210px`],
@@ -15,6 +17,7 @@
   pt: `border-box = width に padding と border を含める。リセット CSS で全要素に指定。`
 },
 {
+  id: 'htmlcss-002',
   lv: 1,
   q: `CSS の詳細度が最も高いセレクタは？（!important とインラインスタイルは除く）`,
   opts: [`{{#header a}}`, `{{.nav .item .link}}`, `{{ul li a}}`, `{{.link:hover}}`],
@@ -26,6 +29,7 @@
   pt: `ID ＞ クラス・属性・疑似クラス ＞ 要素。同じなら後勝ち。`
 },
 {
+  id: 'htmlcss-003',
   lv: 1,
   q: `{{position: absolute}} の要素の位置の基準になるのは？`,
   opts: [`position が static 以外の、最も近い祖先要素`, `常に画面（ビューポート）`, `直接の親要素`, `常に body 要素`],
@@ -39,6 +43,7 @@
   pt: `absolute の基準は「position 指定のある最も近い祖先」。親に relative を付ける。`
 },
 {
+  id: 'htmlcss-004',
   lv: 1,
   q: `{{display: none}} と {{visibility: hidden}} の違いは？`,
   opts: [`display:none は領域ごと消え、visibility:hidden は見えないが領域は残る`, `違いはない`, `visibility:hidden は領域ごと消える`, `display:none はクリックだけ反応する`],
@@ -50,6 +55,7 @@
   pt: `none = 場所ごと消える、hidden = 場所は残る、opacity:0 = 見えないが触れる。`
 },
 {
+  id: 'htmlcss-005',
   lv: 1,
   q: `{{display: flex}}（flex-direction: row）の親で、子要素を**横方向の中央**に寄せるプロパティは？`,
   opts: [`{{justify-content: center}}`, `{{align-items: center}}`, `{{text-align: center}}`, `{{vertical-align: middle}}`],
@@ -67,6 +73,7 @@
   pt: `justify-content = 主軸、align-items = 交差軸。`
 },
 {
+  id: 'htmlcss-006',
   lv: 1,
   q: `{{<span>}} に {{width: 200px}} を指定しても幅が変わらない理由は？`,
   opts: [`span はインライン要素で、width / height が効かないから`, `span には CSS が効かないから`, `width は % でしか指定できないから`, `span は必ず親の幅いっぱいになるから`],
@@ -78,6 +85,7 @@
   pt: `インライン要素に幅を付けたい → inline-block か block。`
 },
 {
+  id: 'htmlcss-007',
   lv: 1,
   q: `{{em}} と {{rem}} の違いは？`,
   opts: [`em は親（自身）の font-size 基準、rem はルート（html）の font-size 基準`, `em は画面幅基準、rem は画面の高さ基準`, `rem は親の font-size 基準`, `どちらも 1 = 16px で固定`],
@@ -89,6 +97,7 @@
   pt: `em = 親基準で入れ子に影響される、rem = html 基準で安定。`
 },
 {
+  id: 'htmlcss-008',
   lv: 1,
   q: `入力欄とラベルを関連付ける正しい書き方は？`,
   opts: [`{{<label for="email">メール</label><input id="email">}}`, `{{<label name="email">メール</label><input name="email">}}`, `{{<span for="email">メール</span><input id="email">}}`, `{{<label>}} は見た目だけなので関連付けは不要`],
@@ -100,6 +109,7 @@
   pt: `label の for ＝ input の id。name は送信用の名前。`
 },
 {
+  id: 'htmlcss-009',
   lv: 2,
   q: `{{<form>}} の中に {{<button>キャンセル</button>}} を置いたら、クリックでフォームが送信されてしまった。原因は？`,
   opts: [`button の type のデフォルトが submit だから`, `form の method が GET だから`, `button に id がないから`, `JavaScript が無効だから`],
@@ -113,6 +123,7 @@
   pt: `送信しないボタンには type="button"。`
 },
 {
+  id: 'htmlcss-010',
   lv: 1,
   q: `HTML のセマンティック（意味を持つ）タグの使い方として適切なのは？`,
   opts: [`ナビゲーションに {{<nav>}}、ページの主要な内容に {{<main>}} を使う`, `見出しは文字の大きさで h1〜h6 を選ぶ`, `ボタンは {{<div onclick="...">}} で作るのがよい`, `すべて {{<div>}} で作り、class 名で意味を表す`],
@@ -124,6 +135,7 @@
   pt: `役割に合ったタグを使う。動作は button、移動は a。`
 },
 {
+  id: 'htmlcss-011',
   lv: 1,
   q: `{{<img>}} の {{alt}} 属性の説明として正しいのは？`,
   opts: [`画像が表示できないときや読み上げ時に使われる代替テキストで、装飾画像なら {{alt=""}} にする`, `マウスを乗せたときに必ずツールチップとして表示される`, `画像のファイル名を書く`, `SEO のためにキーワードをたくさん並べる`],
@@ -135,6 +147,7 @@
   pt: `alt は代替テキスト。装飾画像は alt=""。`
 },
 {
+  id: 'htmlcss-012',
   lv: 2,
   q: `上の要素に {{margin-bottom: 30px}}、下の要素に {{margin-top: 20px}} を指定した（どちらも通常のブロック要素）。2 つの間隔は？`,
   opts: [`30px`, `50px`, `20px`, `10px`],
@@ -146,6 +159,7 @@
   pt: `縦の margin は相殺されて大きい方だけ。Flex / Grid では相殺されない。`
 },
 {
+  id: 'htmlcss-013',
   lv: 2,
   q: `{{z-index: 9999}} を指定したのに、要素が前面に出てこない原因として考えられるのは？`,
   opts: [`要素に position が指定されていない、または親が別の重ね合わせコンテキストを作っている`, `z-index は 100 までしか指定できない`, `z-index は id セレクタでしか指定できない`, `ブラウザのキャッシュのせい`],
@@ -157,6 +171,7 @@
   pt: `z-index には position が必要。親の重ね合わせコンテキストを超えられない。`
 },
 {
+  id: 'htmlcss-014',
   lv: 1,
   q: `モバイルファーストでレスポンシブ対応を書くときのメディアクエリは？`,
   opts: [`基本はスマホ向けに書き、{{@media (min-width: 768px)}} で広い画面向けに上書きする`, `基本は PC 向けに書き、{{@media (min-width: 768px)}} でスマホ向けに上書きする`, `メディアクエリは {{<body>}} タグの属性に書く`, `スマホ対応には JavaScript が必須`],
@@ -172,6 +187,7 @@ PC 向けを基本にする場合は {{max-width}} で狭い画面向けに上�
   pt: `モバイルファースト = 基本はスマホ ＋ min-width で拡張。viewport meta も忘れずに。`
 },
 {
+  id: 'htmlcss-015',
   lv: 1,
   q: `{{grid-template-columns: repeat(3, 1fr)}} の意味は？`,
   opts: [`使える幅を 3 等分した列を 3 つ作る`, `1px の列を 3 つ作る`, `3 行のグリッドを作る`, `子要素を 3 つまでしか表示しない`],
@@ -183,6 +199,7 @@ PC 向けを基本にする場合は {{max-width}} で狭い画面向けに上�
   pt: `fr = 空き領域の比率。auto-fill ＋ minmax でレスポンシブなカード一覧。`
 },
 {
+  id: 'htmlcss-016',
   lv: 1,
   q: `疑似クラスと疑似要素について正しいのは？`,
   opts: [`{{:hover}} は状態を表す疑似クラス、{{::before}} は要素の中に内容を追加する疑似要素で {{content}} が必要`, `{{::before}} は content がなくても表示される`, `{{:hover}} は疑似要素`, `{{::before}} は要素の前の兄弟要素を選択する`],
@@ -196,6 +213,7 @@ tr:nth-child(even) { background: #f5f5f5; }`,
   pt: `:（1 つ）= 状態の疑似クラス、::（2 つ）= 疑似要素。::before / ::after には content。`
 },
 {
+  id: 'htmlcss-017',
   lv: 1,
   q: `フォームを送信したのに、ある入力欄の値がサーバーに届かない。最も考えられる原因は？`,
   opts: [`その input に {{name}} 属性がない`, `その input に {{id}} 属性がない`, `その input に {{class}} 属性がない`, `form の method が POST になっている`],
@@ -207,6 +225,7 @@ tr:nth-child(even) { background: #f5f5f5; }`,
   pt: `送信されるのは name 属性のある（disabled でない）入力欄。`
 },
 {
+  id: 'htmlcss-018',
   lv: 1,
   q: `次のセレクタの意味の組み合わせで正しいのは？`,
   code: `.menu li    /* A */
@@ -221,6 +240,7 @@ h2 + p      /* C */`,
   pt: `スペース = 子孫、> = 子、+ = 直後の兄弟、~ = 後ろの兄弟、, = 両方。`
 },
 {
+  id: 'htmlcss-019',
   lv: 2,
   q: `同じ要素に次の 3 つのスタイルが当たっている。実際の文字色は？`,
   code: `<p id="msg" class="note" style="color: green">...</p>
@@ -236,6 +256,7 @@ h2 + p      /* C */`,
   pt: `!important ＞ インライン ＞ ID ＞ クラス ＞ 要素。`
 },
 {
+  id: 'htmlcss-020',
   lv: 2,
   q: `{{position: sticky}} を指定したヘッダーがスクロールしても固定されない。よくある原因は？`,
   opts: [`{{top}} などの位置を指定していない、または祖先に {{overflow: hidden}} がある`, `sticky は IE 専用の値だから`, `ヘッダーに z-index が指定されているから`, `sticky は inline 要素にしか使えないから`],
@@ -247,6 +268,7 @@ h2 + p      /* C */`,
   pt: `sticky には top の指定が必要。祖先の overflow と親の高さに注意。`
 },
 {
+  id: 'htmlcss-021',
   lv: 2,
   q: `{{disabled}} と {{readonly}} の違いとして正しいのは？`,
   opts: [`disabled の入力欄は送信されないが、readonly の入力欄は送信される`, `どちらも送信されない`, `readonly の入力欄は送信されないが、disabled は送信される`, `readonly はチェックボックスにも使える`],
@@ -258,6 +280,7 @@ h2 + p      /* C */`,
   pt: `readonly = 編集不可・送信する、disabled = 無効・送信しない。`
 },
 {
+  id: 'htmlcss-022',
   lv: 1,
   q: `スマホで表示したとき、ページ全体が小さく縮小されてしまう。HTML に足りないものは？`,
   opts: [`{{<meta name="viewport" content="width=device-width, initial-scale=1">}}`, `{{<meta charset="utf-8">}}`, `{{<!DOCTYPE html>}}`, `{{<meta name="description">}}`],
@@ -268,4 +291,4 @@ h2 + p      /* C */`,
   why: [`正しい。`, `文字コードの指定。`, `標準モードの宣言。`, `検索結果の説明文。`],
   pt: `レスポンシブには viewport の meta タグが必須。`
 },
-]});
+]};

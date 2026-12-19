@@ -1,6 +1,8 @@
-/* Spring Boot — 問題は末尾に追加してください（順番が ID になります） */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'spring', items: [
+/* Spring Boot — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'spring', items: [
 {
+  id: 'spring-001',
   lv: 1,
   q: `Spring で推奨される DI（依存性の注入）の方法は？`,
   opts: [`コンストラクタインジェクション`, `フィールドに {{@Autowired}} を付ける`, `setter インジェクション`, `必要な箇所で {{new}} して自分で生成する`],
@@ -18,6 +20,7 @@ public class OrderService {
   pt: `final フィールド ＋ コンストラクタ（Lombok なら {{@RequiredArgsConstructor}}）。`
 },
 {
+  id: 'spring-002',
   lv: 1,
   q: `{{@RestController}} はどのアノテーションの組み合わせと同じ？`,
   opts: [`{{@Controller}} ＋ {{@ResponseBody}}`, `{{@Component}} ＋ {{@Service}}`, `{{@Controller}} ＋ {{@RequestMapping}}`, `{{@Service}} ＋ {{@ResponseBody}}`],
@@ -40,6 +43,7 @@ public class UserApi {
   pt: `画面を返す → @Controller、JSON を返す → @RestController。`
 },
 {
+  id: 'spring-003',
   lv: 1,
   q: `{{@Transactional}} を付けたメソッドで、デフォルトでロールバックされるのはどの例外？`,
   opts: [`RuntimeException（非チェック例外）と Error`, `すべての Exception`, `チェック例外だけ`, `どの例外でもロールバックされない`],
@@ -56,6 +60,7 @@ public void register(UserForm form) throws IOException {
   pt: `デフォルトは RuntimeException のみロールバック。catch して握りつぶすとコミットされる。`
 },
 {
+  id: 'spring-004',
   lv: 2,
   q: `同じクラスの中から {{@Transactional}} 付きのメソッドを呼んでも、トランザクションが効かない理由は？`,
   code: `@Service
@@ -77,6 +82,7 @@ public class UserService {
   pt: `@Transactional は「外から呼ばれた public メソッド」にだけ効く。`
 },
 {
+  id: 'spring-005',
   lv: 1,
   q: `{{GET /users/42?sort=name}} で、42 と name を受け取るアノテーションの組み合わせは？`,
   opts: [`42：{{@PathVariable}}、name：{{@RequestParam}}`, `42：{{@RequestParam}}、name：{{@PathVariable}}`, `両方 {{@RequestBody}}`, `両方 {{@RequestHeader}}`],
@@ -91,6 +97,7 @@ public String detail(@PathVariable Long id,
   pt: `パス → @PathVariable、?クエリ → @RequestParam、JSON ボディ → @RequestBody。`
 },
 {
+  id: 'spring-006',
   lv: 1,
   q: `Spring の Bean のデフォルトスコープと、そのとき注意すべきことは？`,
   opts: [`singleton：1 つのインスタンスを共有するので、フィールドにリクエストごとの値を持たせない`, `prototype：毎回生成されるので遅い`, `request：リクエストごとに作られるので何を保持してもよい`, `session：ログインユーザーの情報が自動で入る`],
@@ -102,6 +109,7 @@ public String detail(@PathVariable Long id,
   pt: `Bean はシングルトン。フィールドに状態を持たせない（ステートレス）。`
 },
 {
+  id: 'spring-007',
   lv: 2,
   q: `JPA で注文一覧を取得したあと、各注文の顧客名を表示するたびに SQL が発行されて遅い。この問題と対策は？`,
   opts: [`N+1 問題／{{JOIN FETCH}} や {{@EntityGraph}} でまとめて取得する`, `デッドロック／インデックスを追加する`, `ファントムリード／分離レベルを SERIALIZABLE にする`, `SQL インジェクション／プレースホルダを使う`],
@@ -118,6 +126,7 @@ List<Order> findByStatus(Status status);`,
   pt: `ループ内で関連を触ったら N+1 を疑う。対策は JOIN FETCH。`
 },
 {
+  id: 'spring-008',
   lv: 1,
   q: `フォームの入力チェックで、{{@Valid}} と {{BindingResult}} の正しい使い方は？`,
   opts: [`BindingResult は検証対象の引数の直後に置く`, `BindingResult は引数のどこに置いてもよい`, `@Valid は Service クラスにだけ付ける`, `BindingResult を書くと検証がスキップされる`],
@@ -140,6 +149,7 @@ public String create(@Valid @ModelAttribute UserForm form, BindingResult result)
   pt: `{{@Valid 引数, BindingResult}} の順番はセット。`
 },
 {
+  id: 'spring-009',
   lv: 1,
   q: `Thymeleaf で XSS（スクリプト埋め込み）の危険があるのは？`,
   opts: [`{{th:utext}}`, `{{th:text}}`, `{{th:value}}`, `{{th:if}}`],
@@ -153,6 +163,7 @@ public String create(@Valid @ModelAttribute UserForm form, BindingResult result)
   pt: `基本は th:text。utext はユーザー入力に使わない。`
 },
 {
+  id: 'spring-010',
   lv: 1,
   q: `開発環境と本番環境で DB の接続先などを切り替える仕組みは？`,
   opts: [`プロファイル（{{application-{profile}.yml}} と {{spring.profiles.active}}）`, `{{@Scope("prototype")}}`, `{{@Lazy}}`, `{{@Primary}}`],
@@ -171,6 +182,7 @@ java -jar app.jar --spring.profiles.active=prod`,
   pt: `環境差分はプロファイル。秘密情報は環境変数で渡す。`
 },
 {
+  id: 'spring-011',
   lv: 1,
   q: `{{@Component}}・{{@Service}}・{{@Repository}} の違いとして正しいのは？`,
   opts: [`@Repository は DB の例外を Spring の DataAccessException に変換する対象になる`, `@Service を付けるだけでトランザクションがかかる`, `@Component を付けたクラスは DI できない`, `3 つは機能も意味も完全に同じ`],
@@ -182,6 +194,7 @@ java -jar app.jar --spring.profiles.active=prod`,
   pt: `役割で使い分ける：@Controller → @Service（業務・トランザクション）→ @Repository（DB）。`
 },
 {
+  id: 'spring-012',
   lv: 1,
   q: `{{@SpringBootApplication}} を付けたクラスのパッケージについて、注意すべきことは？`,
   opts: [`そのクラスと同じパッケージかその配下にある Bean だけがコンポーネントスキャンされる`, `プロジェクト内のすべてのパッケージが必ずスキャンされる`, `パッケージ名は必ず {{com.example}} でなければならない`, `Controller は別のパッケージに置く必要がある`],
@@ -193,6 +206,7 @@ java -jar app.jar --spring.profiles.active=prod`,
   pt: `メインクラスは最上位パッケージに置く。配下にないクラスは Bean にならない。`
 },
 {
+  id: 'spring-013',
   lv: 2,
   q: `{{@Bean}} と {{@Component}} の使い分けとして適切なのは？`,
   opts: [`自分で書いたクラスは @Component、ライブラリのクラスを Bean にしたいときは @Configuration クラスの @Bean メソッド`, `@Bean はクラスに、@Component はメソッドに付ける`, `@Component で登録した Bean は DI できない`, `@Bean で登録すると必ず prototype スコープになる`],
@@ -211,6 +225,7 @@ public class AppConfig {
   pt: `自作クラス → @Component、外部ライブラリのクラス → @Configuration ＋ @Bean。`
 },
 {
+  id: 'spring-014',
   lv: 1,
   q: `REST API で「作成成功時に 201 Created を返す」書き方として適切なのは？`,
   opts: [`戻り値を {{ResponseEntity}} にして {{ResponseEntity.status(HttpStatus.CREATED).body(dto)}} を返す`, `戻り値の DTO に {{status}} フィールドを追加する`, `{{System.exit(201)}} を呼ぶ`, `{{@GetMapping}} を {{@PostMapping}} に変えるだけで自動で 201 になる`],
@@ -227,6 +242,7 @@ public ResponseEntity<UserDto> create(@RequestBody @Valid UserRequest req) {
   pt: `ステータスを変えたいなら ResponseEntity か @ResponseStatus。`
 },
 {
+  id: 'spring-015',
   lv: 1,
   q: `アプリ全体の例外を 1 か所でまとめて処理し、エラー用のレスポンスを返す仕組みは？`,
   opts: [`{{@ControllerAdvice}}（{{@RestControllerAdvice}}）＋ {{@ExceptionHandler}}`, `全 Controller のメソッドに try-catch を書く`, `{{@Transactional}}`, `{{@Async}}`],
@@ -246,6 +262,7 @@ public class GlobalExceptionHandler {
   pt: `共通の例外処理は @ControllerAdvice に集める。`
 },
 {
+  id: 'spring-016',
   lv: 2,
   q: `@Transactional の {{propagation = Propagation.REQUIRES_NEW}} の説明として正しいのは？`,
   opts: [`呼び出し元にトランザクションがあっても一時停止し、新しいトランザクションを開始する`, `呼び出し元のトランザクションに必ず参加する（デフォルト）`, `トランザクションなしで実行する`, `読み取り専用にする`],
@@ -257,6 +274,7 @@ public class GlobalExceptionHandler {
   pt: `デフォルトは REQUIRED（参加）。独立させたいときだけ REQUIRES_NEW。`
 },
 {
+  id: 'spring-017',
   lv: 1,
   q: `MyBatis の Mapper XML で、SQL インジェクションの危険があるのは？`,
   opts: [`{{\${name}}}`, `{{#{name}}}`, `{{<if test="name != null">}}`, `{{resultMap}}`],
@@ -272,6 +290,7 @@ public class GlobalExceptionHandler {
   pt: `MyBatis は {{#{}}}。{{\${}}} はユーザー入力に使わない。`
 },
 {
+  id: 'spring-018',
   lv: 1,
   q: `フォームを POST で登録したあと {{return "redirect:/users";}} とする理由は？`,
   opts: [`画面をリロードしたときにフォームが再送信（二重登録）されるのを防ぐため（PRG パターン）`, `redirect にしないと DB にコミットされないから`, `POST のレスポンスは HTML を返せないから`, `セッションを破棄するため`],
@@ -290,6 +309,7 @@ public String create(@Valid UserForm form, BindingResult result, RedirectAttribu
   pt: `登録・更新・削除のあとはリダイレクト（PRG）。`
 },
 {
+  id: 'spring-019',
   lv: 1,
   q: `jQuery の Ajax から JSON を POST したとき、Controller で Java オブジェクトとして受け取るアノテーションは？`,
   opts: [`{{@RequestBody}}`, `{{@RequestParam}}`, `{{@PathVariable}}`, `{{@ResponseBody}}`],
@@ -309,6 +329,7 @@ public UserDto create(@RequestBody UserRequest req) { ... }`,
   pt: `JSON で受ける → @RequestBody、送る側は contentType と JSON.stringify。`
 },
 {
+  id: 'spring-020',
   lv: 1,
   q: `Spring Security でユーザーのパスワードを DB に保存するとき適切なのは？`,
   opts: [`{{BCryptPasswordEncoder}} などでハッシュ化して保存する`, `平文のまま保存する`, `Base64 でエンコードして保存する`, `AES で暗号化し、鍵をソースコードに書いておく`],
@@ -322,6 +343,7 @@ boolean ok = passwordEncoder.matches(input, hash);     // 照合`,
   pt: `パスワードは BCrypt でハッシュ化。暗号化や Base64 ではない。`
 },
 {
+  id: 'spring-021',
   lv: 1,
   q: `{{application.yml}} の値をクラスで使う方法として正しいのは？`,
   opts: [`{{@Value("\${app.mail.from}")}} や {{@ConfigurationProperties(prefix = "app.mail")}} を使う`, `{{System.getProperty("application.yml")}} で読む`, `{{new File("application.yml")}} を自分でパースする`, `static フィールドに {{@Autowired}} を付ける`],
@@ -341,6 +363,7 @@ app:
   pt: `1 個なら @Value、まとまりなら @ConfigurationProperties。`
 },
 {
+  id: 'spring-022',
   lv: 2,
   q: `同じインターフェースを実装した Bean が 2 つあるとき、DI で起きる問題と対処は？`,
   opts: [`どちらを注入すべきか決められずエラー（NoUniqueBeanDefinitionException）／{{@Primary}} や {{@Qualifier}} で指定する`, `先に作られた方が自動で選ばれるので問題ない`, `両方がリストとして必ず注入される`, `コンパイルエラーになる`],
@@ -352,6 +375,7 @@ app:
   pt: `同じ型が複数 → @Primary か @Qualifier。`
 },
 {
+  id: 'spring-023',
   lv: 2,
   q: `JPA で、トランザクションが終わったあと（Thymeleaf の描画中など）に LAZY の関連を参照して出る例外は？`,
   opts: [`LazyInitializationException`, `NullPointerException`, `OptimisticLockException`, `DataIntegrityViolationException`],
@@ -362,4 +386,4 @@ Service の @Transactional が終わったあとの Controller やテンプレ�
   why: [`正しい。`, `null ではなく、読み込めないことによる例外。`, `楽観ロック（@Version）の競合。`, `一意制約違反など。`],
   pt: `必要な関連は Service（トランザクション内）で取得しておく。`
 },
-]});
+]};

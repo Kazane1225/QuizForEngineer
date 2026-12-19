@@ -1,5 +1,6 @@
-/* セキュリティ — 問題は末尾に追加し、id は重複しない新しい値にしてください */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'security', items: [
+/* セキュリティ — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'security', items: [
 {
   id: 'web-001',
   lv: 1,
@@ -302,4 +303,4 @@ if (!target.startsWith(base)) throw new IllegalArgumentException();`,
   why: [`正しい。`, `アプリが攻撃される。`, `公式の修正版を使うのが基本。`, `その間に攻撃される危険がある。`],
   pt: `ライブラリの脆弱性 → バージョンを確認して修正版へ。自動検出の仕組みも入れる。`
 },
-]});
+]};

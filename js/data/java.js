@@ -1,6 +1,8 @@
-/* Java — 問題は末尾に追加してください（順番が ID になります） */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'java', items: [
+/* Java — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'java', items: [
 {
+  id: 'java-001',
   lv: 1,
   q: `次のコードで、文字列の比較について正しいのは？`,
   code: `String a = new String("hi");
@@ -16,6 +18,7 @@ if (Objects.equals(a, b)) { ... }      // 両方 null でも安全`,
   pt: `参照型の比較は {{equals}}。null の可能性があるならリテラル側から呼ぶか {{Objects.equals}}。`
 },
 {
+  id: 'java-002',
   lv: 1,
   q: `チェック例外（throws 宣言か catch が必須）はどれ？`,
   opts: [`IOException`, `NullPointerException`, `IllegalArgumentException`, `ArrayIndexOutOfBoundsException`],
@@ -32,6 +35,7 @@ if (Objects.equals(a, b)) { ... }      // 両方 null でも安全`,
   pt: `RuntimeException の子孫 = 非チェック（catch 任意）、それ以外 = チェック（catch か throws 必須）。`
 },
 {
+  id: 'java-003',
   lv: 2,
   q: `自作クラスを {{HashMap}} のキーや {{HashSet}} の要素に使うとき、必ずセットでオーバーライドすべきメソッドは？`,
   opts: [`{{equals}} と {{hashCode}}`, `{{toString}} と {{equals}}`, `{{hashCode}} と {{compareTo}}`, `{{clone}} と {{equals}}`],
@@ -49,6 +53,7 @@ m.get(new UserKey("dev", 1));   // "Sato"`,
   pt: `equals を直したら hashCode も直す。IDE の自動生成か record を使うのが確実。`
 },
 {
+  id: 'java-004',
   lv: 1,
   q: `出力は？`,
   code: `List<Integer> list = List.of(1, 2, 3, 4);
@@ -72,6 +77,7 @@ List<String> names = users.stream()
   pt: `filter = 絞る、map = 変換、collect / toList = まとめる。終端操作がないと何も起きない。`
 },
 {
+  id: 'java-005',
   lv: 1,
   q: `{{ArrayList}} と {{LinkedList}} の比較で正しいのは？`,
   opts: [`インデックス指定の {{get(i)}} は ArrayList が速い`, `どちらも {{get(i)}} の速さは同じ`, `ArrayList はスレッドセーフ`, `LinkedList は要素を重複して持てない`],
@@ -83,6 +89,7 @@ LinkedList は先頭や途中への追加・削除が得意ですが、実務で
   pt: `迷ったら ArrayList。変数の型は {{List<String> list = new ArrayList<>();}} のようにインターフェースで受ける。`
 },
 {
+  id: 'java-006',
   lv: 1,
   q: `{{final}} の説明として誤っているものは？`,
   opts: [`final を付けた List 変数には要素を追加できない`, `final クラスは継承できない`, `final メソッドはオーバーライドできない`, `final 変数は再代入できない`],
@@ -100,6 +107,7 @@ List<String> fixed = List.of("a", "b");
   pt: `final は「変数の付け替え禁止」。中身の不変とは別物。`
 },
 {
+  id: 'java-007',
   lv: 1,
   q: `ループの中で大量に文字列を連結するとき、適切な方法は？`,
   opts: [`{{StringBuilder}} の {{append}} を使う`, `{{+=}} で連結する`, `毎回 {{String.concat}} を呼ぶ`, `毎回 {{new String()}} を作る`],
@@ -119,6 +127,7 @@ String csv2 = String.join(",", items);`,
   pt: `ループで連結するなら StringBuilder。区切り連結なら {{String.join}} か {{Collectors.joining}}。`
 },
 {
+  id: 'java-008',
   lv: 1,
   q: `try-with-resources で自動的に {{close()}} されるための条件は？`,
   opts: [`{{AutoCloseable}}（Closeable）を実装している`, `{{Serializable}} を実装している`, `{{finalize}} をオーバーライドしている`, `static メソッドで生成している`],
@@ -135,6 +144,7 @@ Connection、PreparedStatement、ResultSet、InputStream などはすべて Auto
   pt: `close が必要なものは try-with-resources。finally に close を書くのは古い書き方。`
 },
 {
+  id: 'java-009',
   lv: 2,
   q: `{{Optional}} の使い方として推奨されないのは？`,
   opts: [`{{isPresent()}} で確認してから {{get()}} を呼ぶ書き方を多用する`, `戻り値で「値がないかもしれない」ことを表す`, `{{orElseThrow()}} で値がないとき例外にする`, `{{map}} で中身を変換する`],
@@ -152,6 +162,7 @@ String name = userRepository.findById(id)
   pt: `Optional は戻り値専用。{{get()}} より {{orElseThrow / orElse / map}}。`
 },
 {
+  id: 'java-010',
   lv: 1,
   q: `interface と abstract class の違いとして正しいのは？`,
   opts: [`interface はインスタンスフィールド（状態）を持てない`, `abstract class は複数同時に継承できる`, `interface にはメソッドの実装を一切書けない`, `abstract class はコンストラクタを持てない`],
@@ -163,6 +174,7 @@ String name = userRepository.findById(id)
   pt: `「〜ができる（能力）」は interface、「共通の状態や処理を持つ親」は abstract class。`
 },
 {
+  id: 'java-011',
   lv: 1,
   q: `オーバーロード（overload）とオーバーライド（override）の説明で正しいのは？`,
   opts: [`オーバーロードは同じ名前で引数が違うメソッドを定義すること`, `オーバーロードは親クラスのメソッドを子で再定義すること`, `オーバーライドは戻り値の型だけを変えたメソッドを作ること`, `オーバーライドには {{static}} メソッドも含まれる`],
@@ -181,6 +193,7 @@ a.voice();   // "ワン"（実行時の型で決まる）`,
   pt: `ロード = 引数違いで同名を増やす、ライド = 親のメソッドを上書き。ライドには {{@Override}}。`
 },
 {
+  id: 'java-012',
   lv: 1,
   q: `{{static}} メソッドについて正しいのは？`,
   opts: [`インスタンスを作らずに {{クラス名.メソッド名()}} で呼べる`, `static メソッドの中から {{this}} を使える`, `static メソッドからインスタンスフィールドを直接参照できる`, `static を付けるとスレッドセーフになる`],
@@ -192,6 +205,7 @@ a.voice();   // "ワン"（実行時の型で決まる）`,
   pt: `static = クラスに 1 つ。this もインスタンスフィールドも使えない。`
 },
 {
+  id: 'java-013',
   lv: 2,
   q: `出力は？`,
   code: `Integer a = 127, b = 127;
@@ -211,6 +225,7 @@ Objects.equals(id1, id2); // true（null 安全）`,
   pt: `Integer / Long 同士を {{==}} で比べない。小さい値だけ偶然 true になる。`
 },
 {
+  id: 'java-014',
   lv: 1,
   q: `アクセス修飾子を何も付けない（デフォルト / package-private）メンバーにアクセスできる範囲は？`,
   opts: [`同じパッケージ内のクラスだけ`, `どこからでもアクセスできる`, `同じクラス内だけ`, `サブクラスからだけ`],
@@ -222,6 +237,7 @@ Objects.equals(id1, id2); // true（null 安全）`,
   pt: `public > protected > なし（パッケージ内）> private。`
 },
 {
+  id: 'java-015',
   lv: 2,
   q: `次のメソッドの戻り値は？`,
   code: `static int test() {
@@ -240,6 +256,7 @@ Objects.equals(id1, id2); // true（null 安全）`,
   pt: `finally は return があっても実行される。finally の中で return はしない。`
 },
 {
+  id: 'java-016',
   lv: 2,
   q: `拡張 for 文でリストを回しながら {{list.remove(x)}} すると起きやすい例外と、その対策は？`,
   code: `for (String s : list) {
@@ -260,6 +277,7 @@ while (it.hasNext()) {
   pt: `ループ中の削除は {{removeIf}}。`
 },
 {
+  id: 'java-017',
   lv: 1,
   q: `キーの並び順について正しい組み合わせは？`,
   opts: [`HashMap：順序保証なし／LinkedHashMap：挿入順／TreeMap：キーの昇順`, `HashMap：挿入順／LinkedHashMap：キーの昇順／TreeMap：順序保証なし`, `3 つともキーの昇順`, `3 つとも挿入順`],
@@ -271,6 +289,7 @@ while (it.hasNext()) {
   pt: `順番不要 → HashMap、入れた順 → LinkedHashMap、ソート順 → TreeMap。`
 },
 {
+  id: 'java-018',
   lv: 2,
   q: `出力は？`,
   code: `static void change(StringBuilder sb, int n) {
@@ -292,6 +311,7 @@ System.out.println(sb + " " + n);`,
   pt: `Java は値渡し。オブジェクトの「中身の変更」は見えるが、「変数の付け替え」は見えない。`
 },
 {
+  id: 'java-019',
   lv: 2,
   q: `複数スレッドから同時に {{count++}} を実行すると、合計が期待より少なくなることがある。理由と対策は？`,
   code: `private int count = 0;
@@ -310,6 +330,7 @@ public synchronized void increment() { count++; }`,
   pt: `共有する可変データは Atomic 系・synchronized・ConcurrentHashMap で守る。`
 },
 {
+  id: 'java-020',
   lv: 1,
   q: `次のコードを実行したあと、{{date}} の値は？`,
   code: `LocalDate date = LocalDate.of(2026, 12, 18);
@@ -327,6 +348,7 @@ total = total.add(price);                 // BigDecimal も同じ`,
   pt: `不変クラスのメソッドは「新しいオブジェクトを返す」。戻り値を受け取る。`
 },
 {
+  id: 'java-021',
   lv: 1,
   q: `金額計算に {{double}} ではなく {{BigDecimal}} を使う理由は？`,
   code: `System.out.println(0.1 + 0.2);  // 0.30000000000000004`,
@@ -344,6 +366,7 @@ BigDecimal tax = sum.multiply(new BigDecimal("1.10")).setScale(0, RoundingMode.D
   pt: `お金は BigDecimal。生成は文字列から、比較は {{compareTo}}。`
 },
 {
+  id: 'java-022',
   lv: 1,
   q: `{{record}}（Java 16〜）の説明として正しいのは？`,
   code: `public record User(Long id, String name) {}`,
@@ -358,4 +381,4 @@ u.name();         // "Sato"（getName ではない）
 u.equals(new User(1L, "Sato"));  // true`,
   pt: `record = 不変の DTO を 1 行で。アクセサは {{name()}} 形式。`
 },
-]});
+]};

@@ -1,6 +1,8 @@
-/* PostgreSQL / SQL — 問題は末尾に追加してください（順番が ID になります） */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'sql', items: [
+/* PostgreSQL / SQL — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'sql', items: [
 {
+  id: 'sql-001',
   lv: 1,
   q: `SELECT 文の論理的な評価順として正しいのは？`,
   opts: [`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, `SELECT → FROM → WHERE → GROUP BY → ORDER BY`, `FROM → SELECT → WHERE → ORDER BY → GROUP BY`, `WHERE → FROM → SELECT → HAVING → ORDER BY`],
@@ -19,6 +21,7 @@ LIMIT 10;`,
   pt: `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT。`
 },
 {
+  id: 'sql-002',
   lv: 1,
   q: `WHERE と HAVING の違いは？`,
   opts: [`WHERE は集計前の行を、HAVING は GROUP BY 後のグループを絞る`, `同じ意味なので自由に書き換えられる`, `HAVING は JOIN の条件専用`, `WHERE の中で COUNT や SUM が使える`],
@@ -30,6 +33,7 @@ HAVING は GROUP BY の後に評価されるので、{{HAVING COUNT(*) >= 3}} �
   pt: `行の条件 → WHERE、集計結果の条件 → HAVING。`
 },
 {
+  id: 'sql-003',
   lv: 1,
   q: `email が NULL の行を取得する正しい条件は？`,
   opts: [`{{WHERE email IS NULL}}`, `{{WHERE email = NULL}}`, `{{WHERE email == NULL}}`, `{{WHERE email = ''}}`],
@@ -43,6 +47,7 @@ SELECT * FROM users WHERE status IS DISTINCT FROM 'deleted';  -- NULL の行も�
   pt: `NULL の比較は IS NULL。= NULL は常に該当なし。`
 },
 {
+  id: 'sql-004',
   lv: 1,
   q: `users が 3 人、そのうち注文がある人は 2 人。{{users LEFT JOIN orders}} の結果について正しいのは？`,
   opts: [`注文のない人も 1 行出て、orders 側の列は NULL になる`, `注文のない人は結果に出てこない`, `必ずちょうど 3 行になる`, `orders だけにある行も出てくる`],
@@ -59,6 +64,7 @@ WHERE o.id IS NULL;`,
   pt: `LEFT JOIN = 左は全部残す。相手がなければ NULL。`
 },
 {
+  id: 'sql-005',
   lv: 1,
   q: `{{COUNT(*)}} と {{COUNT(email)}} の違いは？`,
   opts: [`COUNT(email) は email が NULL の行を数えない`, `同じ結果になる`, `COUNT(*) は NULL を含む行を数えない`, `COUNT(email) は重複を除いて数える`],
@@ -70,6 +76,7 @@ SUM や AVG などの集計関数も NULL を無視します。たとえば AVG 
   pt: `COUNT(*) = 全行、COUNT(列) = NULL 以外、COUNT(DISTINCT 列) = 種類数。`
 },
 {
+  id: 'sql-006',
   lv: 1,
   q: `name 列に通常の B-tree インデックスがあるとき、インデックスが使われにくい条件は？`,
   opts: [`{{WHERE name LIKE '%abc'}}`, `{{WHERE name = 'abc'}}`, `{{WHERE name LIKE 'abc%'}}`, `{{WHERE name IN ('a', 'b')}}`],
@@ -84,6 +91,7 @@ SUM や AVG などの集計関数も NULL を無視します。たとえば AVG 
   pt: `後方一致・列への関数はインデックスが効きにくい。確認は EXPLAIN。`
 },
 {
+  id: 'sql-007',
   lv: 1,
   q: `PostgreSQL のデフォルトのトランザクション分離レベルは？`,
   opts: [`READ COMMITTED`, `READ UNCOMMITTED`, `REPEATABLE READ`, `SERIALIZABLE`],
@@ -95,6 +103,7 @@ MySQL（InnoDB）のデフォルトは REPEATABLE READ なので違いに注意�
   pt: `PostgreSQL = READ COMMITTED、MySQL = REPEATABLE READ。`
 },
 {
+  id: 'sql-008',
   lv: 1,
   q: `「なければ INSERT、あれば UPDATE」を 1 文で書く PostgreSQL の構文は？`,
   opts: [`{{INSERT ... ON CONFLICT (id) DO UPDATE SET ...}}`, `{{INSERT OR REPLACE INTO ...}}`, `{{REPLACE INTO ...}}`, `{{UPSERT INTO ...}}`],
@@ -110,6 +119,7 @@ DO UPDATE SET qty = stock.qty + EXCLUDED.qty;`,
   pt: `PostgreSQL の UPSERT は ON CONFLICT。新しい値は EXCLUDED。`
 },
 {
+  id: 'sql-009',
   lv: 2,
   q: `部署ごとに給与の高い順で順位を付けたい。適切なのは？`,
   opts: [`{{ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC)}}`, `{{GROUP BY dept ORDER BY salary DESC}}`, `{{HAVING RANK() > 0}}`, `{{SELECT DISTINCT dept, salary}}`],
@@ -127,6 +137,7 @@ WHERE rn <= 3;`,
   pt: `グループ内の順位・累計はウィンドウ関数（OVER 句）。`
 },
 {
+  id: 'sql-010',
   lv: 2,
   q: `PostgreSQL の {{VACUUM}} の主な役割は？`,
   opts: [`UPDATE / DELETE で残った不要な行（デッドタプル）の領域を再利用可能にする`, `データベースのバックアップを取る`, `すべてのインデックスを削除する`, `接続中のセッションをすべて切断する`],
@@ -138,6 +149,7 @@ WHERE rn <= 3;`,
   pt: `MVCC で古い行が残る → VACUUM（普段は autovacuum）が回収する。`
 },
 {
+  id: 'sql-011',
   lv: 1,
   q: `PostgreSQL で自動採番の主キーを定義する方法として正しいのは？`,
   opts: [`{{id BIGSERIAL PRIMARY KEY}} や {{id BIGINT GENERATED ALWAYS AS IDENTITY}}`, `{{id INT AUTO_INCREMENT}}`, `{{id INT IDENTITY(1,1)}}`, `{{id ROWID}}`],
@@ -154,6 +166,7 @@ INSERT INTO users (name) VALUES ('Sato') RETURNING id;`,
   pt: `PostgreSQL の自動採番は SERIAL か IDENTITY。ID は {{RETURNING}} で受け取れる。`
 },
 {
+  id: 'sql-012',
   lv: 2,
   q: `次の SQL の結果は？（orders.user_id に NULL の行が 1 件ある）`,
   code: `SELECT * FROM users
@@ -171,6 +184,7 @@ WHERE NOT EXISTS (
   pt: `NOT IN のサブクエリに NULL があると 0 件。NOT EXISTS を使う。`
 },
 {
+  id: 'sql-013',
   lv: 1,
   q: `次の SQL がエラーになる理由は？`,
   code: `SELECT dept, name, COUNT(*)
@@ -188,6 +202,7 @@ GROUP BY dept;`,
   pt: `SELECT できるのは GROUP BY の列か、集計関数で包んだ列だけ。`
 },
 {
+  id: 'sql-014',
   lv: 1,
   q: `{{UNION}} と {{UNION ALL}} の違いは？`,
   opts: [`UNION は重複行を除き、UNION ALL は重複も含めてすべて返す`, `UNION ALL は重複行を除く`, `UNION は列数が違っても結合できる`, `違いはない`],
@@ -199,6 +214,7 @@ GROUP BY dept;`,
   pt: `重複を消す → UNION、そのまま速く → UNION ALL。`
 },
 {
+  id: 'sql-015',
   lv: 1,
   q: `ページング（2 ページ目、1 ページ 20 件）を書くとき、必ず付けるべきものは？`,
   code: `SELECT * FROM products
@@ -212,6 +228,7 @@ LIMIT 20 OFFSET 20;`,
   pt: `ORDER BY のない結果の順番は不定。ページングには一意な並び順が必須。`
 },
 {
+  id: 'sql-016',
   lv: 2,
   q: `IN と EXISTS について正しい説明は？`,
   code: `SELECT * FROM users u
@@ -225,6 +242,7 @@ IN はサブクエリが返す値のリストとの一致を見ます。結果�
   pt: `EXISTS は「存在するか」だけを見る。否定は NOT EXISTS が安全。`
 },
 {
+  id: 'sql-017',
   lv: 1,
   q: `PRIMARY KEY 制約と UNIQUE 制約の違いとして正しいのは？`,
   opts: [`PRIMARY KEY は NULL 不可でテーブルに 1 つ、UNIQUE は NULL を許しテーブルに複数作れる`, `UNIQUE は NULL を許さない`, `PRIMARY KEY はテーブルに複数作れる`, `UNIQUE を付けてもインデックスは作られない`],
@@ -236,6 +254,7 @@ UNIQUE 制約は複数定義でき、NULL を許します。PostgreSQL では NU
   pt: `主キー = NOT NULL ＋ UNIQUE ＋ 1 つだけ。`
 },
 {
+  id: 'sql-018',
   lv: 1,
   q: `外部キーに {{ON DELETE CASCADE}} を付けたとき、親の行を削除するとどうなる？`,
   code: `CREATE TABLE orders (
@@ -251,6 +270,7 @@ UNIQUE 制約は複数定義でき、NULL を許します。PostgreSQL では NU
   pt: `デフォルトはエラー、CASCADE は道連れで削除、SET NULL は NULL にする。`
 },
 {
+  id: 'sql-019',
   lv: 1,
   q: `{{COALESCE(nickname, name, '名無し')}} の結果は？（nickname が NULL、name が 'Sato'）`,
   opts: [`'Sato'`, `NULL`, `'名無し'`, `エラーになる`],
@@ -262,6 +282,7 @@ NULL を表示用の値に置き換えたり、集計で NULL を 0 として扱
   pt: `COALESCE = 最初の NULL でない値。`
 },
 {
+  id: 'sql-020',
   lv: 2,
   q: `PostgreSQL のトランザクションについて正しいのは？`,
   opts: [`CREATE TABLE や ALTER TABLE などの DDL もロールバックできる`, `DDL を実行すると自動でコミットされる`, `トランザクション中にエラーが起きても、続けて他の SQL を実行してコミットできる`, `BEGIN を書かなければ、すべての SQL が 1 つのトランザクションになる`],
@@ -277,6 +298,7 @@ ROLLBACK;   -- 列の追加も取り消される`,
   pt: `PostgreSQL は DDL もロールバック可。エラー後は ROLLBACK 必須。`
 },
 {
+  id: 'sql-021',
   lv: 2,
   q: `デッドロックが起きる典型的な状況と、その予防策は？`,
   opts: [`トランザクション A と B が互いに相手のロックしている行を待つ／更新する行の順番を全処理で揃える`, `同時に SELECT しただけで起きる／SELECT を減らす`, `インデックスが多すぎると起きる／インデックスを全部消す`, `接続数が多いと必ず起きる／接続数を 1 にする`],
@@ -288,6 +310,7 @@ ROLLBACK;   -- 列の追加も取り消される`,
   pt: `ロックを取る順番を揃える。トランザクションは短く。`
 },
 {
+  id: 'sql-022',
   lv: 1,
   q: `CASE 式の使い方として正しいのは？`,
   code: `SELECT name,
@@ -306,6 +329,7 @@ ELSE を省略して、どれにも当てはまらない場合は NULL になり
   pt: `CASE は上から順に評価して最初の一致。条件付き集計にも使える。`
 },
 {
+  id: 'sql-023',
   lv: 2,
   q: `PostgreSQL の {{timestamp}} と {{timestamptz}}（timestamp with time zone）の違いは？`,
   opts: [`timestamptz は UTC に変換して保存し、表示時にセッションのタイムゾーンに変換する`, `timestamptz はタイムゾーン名の文字列も一緒に保存する`, `timestamp の方が精度が高い`, `timestamptz は日付だけを保存する`],
@@ -316,4 +340,4 @@ ELSE を省略して、どれにも当てはまらない場合は NULL になり
   why: [`正しい。`, `タイムゾーン名は保存されない。`, `精度は同じ（マイクロ秒）。`, `日付だけは date 型。`],
   pt: `迷ったら timestamptz（内部は UTC）。`
 },
-]});
+]};

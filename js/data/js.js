@@ -1,6 +1,8 @@
-/* JavaScript / jQuery — 問題は末尾に追加してください（順番が ID になります） */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'js', items: [
+/* JavaScript / jQuery — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'js', items: [
 {
+  id: 'js-001',
   lv: 1,
   q: `出力は？`,
   code: `for (var i = 0; i < 3; i++) {
@@ -18,6 +20,7 @@
   pt: `var = 関数スコープ、let / const = ブロックスコープ。var は使わない。`
 },
 {
+  id: 'js-002',
   lv: 2,
   q: `出力の順番は？`,
   code: `console.log(1);
@@ -33,6 +36,7 @@ console.log(4);`,
   pt: `同期 → Promise（マイクロタスク）→ setTimeout（マクロタスク）。`
 },
 {
+  id: 'js-003',
   lv: 1,
   q: `結果が {{true}} になるのは？`,
   opts: [`{{0 == ''}}`, `{{0 === ''}}`, `{{null === undefined}}`, `{{NaN == NaN}}`],
@@ -44,6 +48,7 @@ console.log(4);`,
   pt: `比較は ===。NaN の判定は Number.isNaN。`
 },
 {
+  id: 'js-004',
   lv: 1,
   q: `Ajax で後から追加したボタンにも、クリックイベントが効くようにする jQuery の書き方は？`,
   opts: [`{{$(document).on('click', '.btn', fn)}}`, `{{$('.btn').click(fn)}}`, `{{$('.btn').on('click', fn)}}`, `{{$('.btn').ready(fn)}}`],
@@ -58,6 +63,7 @@ console.log(4);`,
   pt: `動的な要素は {{$(親).on('click', '子セレクタ', fn)}} で委譲する。`
 },
 {
+  id: 'js-005',
   lv: 1,
   q: `ユーザーが入力した文字列を画面に表示するとき、安全な方法は？`,
   opts: [`{{$('#msg').text(input)}}`, `{{$('#msg').html(input)}}`, `{{$('#msg').append(input)}}`, `{{el.innerHTML = input}}`],
@@ -69,6 +75,7 @@ console.log(4);`,
   pt: `ユーザー入力の表示は {{.text()}} / {{textContent}}。`
 },
 {
+  id: 'js-006',
   lv: 1,
   q: `次のコードで、console.log に何が出る？`,
   code: `let data;
@@ -91,6 +98,7 @@ console.log(data);`,
   pt: `非同期の結果は then / done の中か、await のあとで使う。`
 },
 {
+  id: 'js-007',
   lv: 1,
   q: `{{event.preventDefault()}} と {{event.stopPropagation()}} の説明で正しいのは？`,
   opts: [`preventDefault はブラウザの既定の動作（リンク遷移・フォーム送信）を止め、stopPropagation は親への伝播を止める`, `どちらも同じ`, `preventDefault は親への伝播を止める`, `stopPropagation はフォーム送信を止める`],
@@ -106,6 +114,7 @@ console.log(data);`,
   pt: `preventDefault = 既定の動作を止める、stopPropagation = 伝播を止める。`
 },
 {
+  id: 'js-008',
   lv: 1,
   q: `{{typeof null}} の結果は？`,
   opts: [`"object"`, `"null"`, `"undefined"`, `"number"`],
@@ -117,6 +126,7 @@ console.log(data);`,
   pt: `typeof null は "object"。null の判定は {{=== null}}、配列は {{Array.isArray}}。`
 },
 {
+  id: 'js-009',
   lv: 2,
   q: `jQuery のクリックハンドラで、クリックされた要素を取得したい。誤った書き方は？`,
   code: `$('.btn').on('click', () => {
@@ -133,6 +143,7 @@ $('.btn').on('click', (e) => { $(e.currentTarget).addClass('active'); });`,
   pt: `アロー関数は this を持たない。jQuery の this を使うなら function。`
 },
 {
+  id: 'js-010',
   lv: 1,
   q: `次のコードの結果は？`,
   code: `const user = { name: 'Sato' };
@@ -147,6 +158,7 @@ console.log(user.name);`,
   pt: `const は再代入禁止であって、中身の変更禁止ではない。`
 },
 {
+  id: 'js-011',
   lv: 2,
   q: `次の 2 つのコードの結果の組み合わせは？`,
   code: `// A
@@ -165,6 +177,7 @@ let y = 1;`,
   pt: `var は undefined、let / const は宣言前の参照でエラー。`
 },
 {
+  id: 'js-012',
   lv: 1,
   q: `if 文で {{false}} として扱われる（falsy な）値はどれ？`,
   opts: [`{{0}}`, `{{[]}}（空の配列）`, `{{'0'}}（文字列のゼロ）`, `{{{}}}（空のオブジェクト）`],
@@ -178,6 +191,7 @@ const count2 = input.count || 10;  // 0 も 10 になってしまう`,
   pt: `falsy は false, 0, '', null, undefined, NaN だけ。[] と {} は truthy。`
 },
 {
+  id: 'js-013',
   lv: 1,
   q: `出力は？`,
   code: `const nums = [1, 2, 3, 4];
@@ -195,6 +209,7 @@ console.log(result);`,
   pt: `filter = 絞る、map = 変換、reduce = 1 つにまとめる。Java の Stream と同じ発想。`
 },
 {
+  id: 'js-014',
   lv: 2,
   q: `{{fetch}} で API を呼んだら 404 が返ってきた。このとき起きることは？`,
   code: `try {
@@ -217,6 +232,7 @@ const user = await res.json();`,
   pt: `fetch は 404 / 500 でも成功扱い。{{res.ok}} を必ず確認する。`
 },
 {
+  id: 'js-015',
   lv: 1,
   q: `{{$(function () { ... })}} の中に処理を書く理由は？`,
   opts: [`DOM の構築が完了してから実行し、要素が見つからない問題を防ぐため`, `画像などすべてのリソースの読み込みを待つため`, `処理を非同期で並列に実行するため`, `エラーを自動で握りつぶすため`],
@@ -228,6 +244,7 @@ const user = await res.json();`,
   pt: `ready（{{$(function(){})}}）= DOM の準備完了。load = 画像なども含めて完了。`
 },
 {
+  id: 'js-016',
   lv: 2,
   q: `チェックボックスが現在チェックされているかを jQuery で正しく取得する方法は？`,
   opts: [`{{$('#agree').prop('checked')}}`, `{{$('#agree').attr('checked')}}`, `{{$('#agree').val()}}`, `{{$('#agree').text()}}`],
@@ -241,6 +258,7 @@ $('#submit').prop('disabled', true);`,
   pt: `状態（checked / disabled / selected）は {{prop()}}。`
 },
 {
+  id: 'js-017',
   lv: 2,
   q: `出力は？`,
   code: `function makeCounter() {
@@ -260,6 +278,7 @@ c1 は 3 回呼ばれて 3、c2 は別の count なので 1 です。外から�
   pt: `クロージャ = 関数が作られた場所の変数を持ち続ける。呼ぶたびに別の変数。`
 },
 {
+  id: 'js-018',
   lv: 1,
   q: `{{JSON.stringify({ name: 'Sato', age: undefined, tags: ['a'] })}} の結果は？`,
   opts: [`{{'{"name":"Sato","tags":["a"]}'}}`, `{{'{"name":"Sato","age":undefined,"tags":["a"]}'}}`, `{{'{"name":"Sato","age":null,"tags":["a"]}'}}`, `エラーになる`],
@@ -271,6 +290,7 @@ c1 は 3 回呼ばれて 3、c2 は別の count なので 1 です。外から�
   pt: `stringify で undefined のプロパティは消える。Date は文字列になる。`
 },
 {
+  id: 'js-019',
   lv: 1,
   q: `{{0.1 + 0.2 === 0.3}} の結果と、その理由は？`,
   opts: [`false。数値は 2 進数の浮動小数点で表されるため誤差が出る`, `true。小数の計算は正確`, `false。=== は小数を比較できない`, `エラー。小数の足し算には Math が必要`],
@@ -282,6 +302,7 @@ c1 は 3 回呼ばれて 3、c2 は別の count なので 1 です。外から�
   pt: `JS の数値は double と同じ。お金の計算はサーバー側か整数で。`
 },
 {
+  id: 'js-020',
   lv: 2,
   q: `次のコードを実行したあとの {{a.address.city}} の値は？`,
   code: `const a = { name: 'Sato', address: { city: 'Tokyo' } };
@@ -297,6 +318,7 @@ b.address.city = 'Osaka';`,
   pt: `スプレッドは浅いコピー。入れ子まで複製するなら structuredClone。`
 },
 {
+  id: 'js-021',
   lv: 1,
   q: `{{localStorage.setItem('count', 5)}} のあと、{{localStorage.getItem('count') + 1}} の結果は？`,
   opts: [`'51'（文字列）`, `6`, `NaN`, `エラーになる`],
@@ -310,6 +332,7 @@ const settings = JSON.parse(localStorage.getItem('settings') || '{}');`,
   pt: `localStorage は文字列のみ。JSON.stringify / parse で出し入れ。秘密情報は入れない。`
 },
 {
+  id: 'js-022',
   lv: 1,
   q: `jQuery で入力欄の値を取得・設定する正しい書き方は？`,
   opts: [`取得：{{$('#name').val()}}、設定：{{$('#name').val('Sato')}}`, `取得：{{$('#name').text()}}、設定：{{$('#name').text('Sato')}}`, `取得：{{$('#name').value}}、設定：{{$('#name').value = 'Sato'}}`, `取得：{{$('#name').html()}}、設定：{{$('#name').html('Sato')}}`],
@@ -320,4 +343,4 @@ const settings = JSON.parse(localStorage.getItem('settings') || '{}');`,
   why: [`正しい。`, `text は要素の中のテキスト。input の値ではない。`, `jQuery オブジェクトには value プロパティがない。`, `html は要素の中の HTML。`],
   pt: `入力値は {{val()}}。jQuery は引数なしで取得、ありで設定。`
 },
-]});
+]};

@@ -20,11 +20,20 @@ Java / Spring Boot / Thymeleaf / PostgreSQL / HTML・CSS / JavaScript・jQuery /
 ```
 index.html
 css/style.css
-js/app.js           画面とロジック
-js/data/*.js        分野ごとの問題データ
+js/boot.js               起動（全モジュールの URL に ?v= を付けて読み込む）
+js/app/main.js           画面の切り替え（#home / #quiz / #result / #notes）
+js/app/config.js         分野・難易度・模擬試験・格付けなどの定数
+js/app/data.js           問題データの読み込み
+js/app/store.js          学習記録と設定の保存（localStorage）と集計
+js/app/session.js        出題モード・回答・採点
+js/app/components.js     複数画面で使う HTML の部品（解説・問題の一行など）
+js/app/dialog.js         確認ダイアログ
+js/app/types.js          JSDoc の型定義
+js/app/views/*.js        画面（home / quiz / result / notes）
+js/data/*.js             分野ごとの問題データ
 ```
 
-ビルドは不要です。静的ファイルをそのまま配信します。
+ビルドは不要です。静的ファイルをそのまま配信します。ES Modules を使うので、`index.html` をファイルとして直接開くのではなく、下の方法でサーバー経由で開いてください。
 
 ## ローカルで動かす
 
@@ -38,11 +47,11 @@ http://localhost:5173 を開きます。
 
 `js/data/<分野>.js` の `items` 配列の**末尾**に追加します。
 
-問題 ID は学習記録と結び付いています。`id` を書いた問題はその値が、書いていない問題は「分野名-並び順」（例：`java-001`）が ID になります。そのため、`id` のない分野では途中に挿入しないでください。`security.js`・`arch.js`・`web.js` は全問に `id` を書いているので、新しい問題にも重複しない `id` を付けます。別の分野へ問題を移すときは、元の ID を `id` に書けば学習記録が引き継がれます。
+問題の `id` は学習記録と結び付いているので**必須**です。ほかの問題と重複しない新しい値（例：`java-023`）を付け、一度付けた `id` は変更・再利用しないでください。`id` がない問題や重複した問題は読み込まれず、ブラウザのコンソールにエラーが出ます。別の分野へ問題を移すときは、元の `id` をそのまま残せば学習記録が引き継がれます。
 
 ```js
 {
-  id: 'security-017',          // 任意（書いた場合は重複させない）
+  id: 'security-017',          // 必須（重複させない・変更しない）
   lv: 1,                       // 1 = 基礎, 2 = 応用
   q: `問題文。{{code}} でインラインコード、**太字**`,
   code: `問題に付けるコード（任意）`,
@@ -55,4 +64,6 @@ http://localhost:5173 を開きます。
 }
 ```
 
-CSS や JS を変更したら、`index.html` の `?v=` の数字を上げるとブラウザのキャッシュが更新されます。
+CSS や JS を変更したら、`index.html` の `?v=` の数字（`style.css` と `boot.js` の 2 か所）を上げるとブラウザのキャッシュが更新されます。JS は `boot.js` が同じ数字を全モジュールに付けます。JS のファイルを追加したときは `js/boot.js` の `MODULES` にも追加してください。
+
+分野を追加するときは、`js/data/<分野>.js` を作り、`js/app/config.js` の `CATS`・`js/app/data.js` の import・`js/boot.js` の `MODULES`・`css/style.css` の色変数と路線図に追加します。

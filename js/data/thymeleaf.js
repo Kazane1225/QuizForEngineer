@@ -1,6 +1,8 @@
-/* Thymeleaf — 問題は末尾に追加してください（順番が ID になります） */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'thymeleaf', items: [
+/* Thymeleaf — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'thymeleaf', items: [
 {
+  id: 'thymeleaf-001',
   lv: 1,
   q: `Controller で {{return "users/list";}} としたとき、Spring Boot が使うテンプレートファイルは？`,
   opts: [`{{src/main/resources/templates/users/list.html}}`, `{{src/main/resources/static/users/list.html}}`, `{{src/main/webapp/WEB-INF/users/list.jsp}}`, `{{src/main/java/users/list.html}}`],
@@ -12,6 +14,7 @@
   pt: `テンプレートは {{templates/}}、CSS や JS は {{static/}}。ビュー名は .html を付けずに返す。`
 },
 {
+  id: 'thymeleaf-002',
   lv: 1,
   q: `Thymeleaf の式で、{{messages.properties}} のメッセージを表示するのはどれ？`,
   opts: [`{{#{...}}}`, `{{\${...}}}`, `{{*{...}}}`, `{{@{...}}}`],
@@ -27,6 +30,7 @@ user.title=ユーザー一覧
   pt: `\${} 変数、*{} 選択変数、#{} メッセージ、@{} URL、~{} フラグメント。`
 },
 {
+  id: 'thymeleaf-003',
   lv: 1,
   q: `次のテンプレートで {{*{name}}} が参照するのは？`,
   code: `<form th:action="@{/users}" th:object="\${userForm}" method="post">
@@ -46,6 +50,7 @@ public String newForm(Model model) {
   pt: `th:object で選んだら中は {{*{プロパティ}}}。Controller で Model に入れておく。`
 },
 {
+  id: 'thymeleaf-004',
   lv: 1,
   q: `{{<input type="text" th:field="*{name}">}} が出力する HTML について正しいのは？`,
   opts: [`id・name・value 属性が自動で付く`, `name 属性だけが付く`, `value 属性だけが付く`, `何も付かず、th:field は削除されるだけ`],
@@ -59,6 +64,7 @@ public String newForm(Model model) {
   pt: `th:field = id・name・value をまとめて付けて、フォームオブジェクトと結び付ける。`
 },
 {
+  id: 'thymeleaf-005',
   lv: 1,
   q: `{{th:each}} の状態変数について正しいのは？`,
   code: `<tr th:each="user, stat : \${users}">
@@ -74,6 +80,7 @@ public String newForm(Model model) {
   pt: `index は 0 から、count は 1 から、size は全件数。`
 },
 {
+  id: 'thymeleaf-006',
   lv: 2,
   q: `{{users}} が空のリストのとき、次の div は表示される？`,
   code: `<div th:if="\${users}">一覧があります</div>`,
@@ -88,6 +95,7 @@ public String newForm(Model model) {
   pt: `空のリストは th:if で true。件数は {{#lists.isEmpty}} で判定する。`
 },
 {
+  id: 'thymeleaf-007',
   lv: 1,
   q: `{{th:if}} と {{th:unless}} の関係として正しいのは？`,
   opts: [`th:unless は条件が false のときに表示する（th:if の逆）`, `th:unless は th:if の直後にしか書けない`, `th:unless は条件が true のときに表示する`, `th:unless は繰り返し処理に使う`],
@@ -101,6 +109,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `th:if と th:unless に同じ条件で if / else。`
 },
 {
+  id: 'thymeleaf-008',
   lv: 1,
   q: `{{@{/users/{id}(id=\${user.id}, tab='info')}}} が出力する URL は？（user.id は 5、コンテキストパスなし）`,
   opts: [`{{/users/5?tab=info}}`, `{{/users/{id}?id=5&tab=info}}`, `{{/users/5/info}}`, `{{/users?id=5&tab=info}}`],
@@ -114,6 +123,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `URL は @{...}。{名前} はパスに、残りはクエリに。コンテキストパスも自動で付く。`
 },
 {
+  id: 'thymeleaf-009',
   lv: 1,
   q: `Spring Security を使っているとき、{{th:action}} を使った POST フォームについて正しいのは？`,
   opts: [`CSRF トークンの hidden input が自動で追加される`, `CSRF トークンは必ず手で書く必要がある`, `th:action を使うと CSRF 対策が無効になる`, `GET フォームにだけトークンが追加される`],
@@ -125,6 +135,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `th:action の POST フォームは CSRF トークンが自動で入る。Ajax は自分で付ける。`
 },
 {
+  id: 'thymeleaf-010',
   lv: 1,
   q: `入力エラーのメッセージを表示する書き方として正しいのは？`,
   code: `<input type="text" th:field="*{name}">
@@ -140,6 +151,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `{{#fields.hasErrors('項目')}} で判定、{{th:errors="*{項目}"}} で表示。`
 },
 {
+  id: 'thymeleaf-011',
   lv: 1,
   q: `ヘッダーを共通部品にして各ページで使う書き方として正しいのは？`,
   code: `<!-- templates/fragments/header.html -->
@@ -153,6 +165,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `定義は th:fragment、呼び出しは {{th:replace="~{ファイル :: 名前}"}}。`
 },
 {
+  id: 'thymeleaf-012',
   lv: 2,
   q: `{{th:insert}} と {{th:replace}} の違いは？`,
   code: `<div th:insert="~{fragments/header :: header}"></div>
@@ -166,6 +179,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `insert = 中に入れる（外側が残る）、replace = 丸ごと置き換える。`
 },
 {
+  id: 'thymeleaf-013',
   lv: 1,
   q: `テンプレートに書いた {{<p th:text="\${user.name}">山田太郎</p>}} の「山田太郎」は何のためにある？`,
   opts: [`HTML ファイルをブラウザで直接開いたときに表示される仮の値で、実行時は th:text の値に置き換わる`, `user.name が null のときに表示されるデフォルト値`, `th:text の値の後ろに連結して表示される`, `書いてもエラーになるので書いてはいけない`],
@@ -177,6 +191,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `タグの中身はブラウザで直接開いたときの仮の値。実行時は th:text で置き換わる。`
 },
 {
+  id: 'thymeleaf-014',
   lv: 1,
   q: `文字列と変数を組み合わせて表示する書き方として正しいのは？（name は 'Sato'）`,
   opts: [`{{th:text="|こんにちは、\${name}さん|"}}`, `{{th:text="こんにちは、\${name}さん"}}`, `{{th:text="'こんにちは、' + name + 'さん'"}}`, `{{th:text="{こんにちは、\${name}さん}"}}`],
@@ -188,6 +203,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `文字列への埋め込みは {{|...\${変数}...|}}。`
 },
 {
+  id: 'thymeleaf-015',
   lv: 1,
   q: `{{th:block}} の説明として正しいのは？`,
   code: `<th:block th:each="user : \${users}">
@@ -203,6 +219,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `th:block = 余計なタグを出さずに th:each や th:if をかける入れ物。`
 },
 {
+  id: 'thymeleaf-016',
   lv: 1,
   q: `元の class を残したまま、条件によって class を追加する書き方は？`,
   code: `<tr class="row" ______>`,
@@ -215,6 +232,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `class の追加は th:classappend。th:class は置き換え。`
 },
 {
+  id: 'thymeleaf-017',
   lv: 2,
   q: `Model の値を JavaScript の変数に安全に渡す書き方は？`,
   opts: [`{{<script th:inline="javascript">}} の中で {{const name = /*[[\${user.name}]]*/ "dummy";}}`, `{{<script>}} の中で {{const name = "\${user.name}";}}`, `{{<script th:text="\${user.name}">}}`, `{{<script>}} の中で {{const name = [(\${user.name})];}}`],
@@ -230,6 +248,7 @@ Thymeleaf には else 専用の属性はないので、この組み合わせか�
   pt: `JS への値渡しは {{th:inline="javascript"}} ＋ {{[[\${...}]]}}。`
 },
 {
+  id: 'thymeleaf-018',
   lv: 1,
   q: `登録後に {{redirect:/users}} した一覧画面で「登録しました」と表示したい。Controller の書き方として正しいのは？`,
   opts: [`{{RedirectAttributes}} の {{addFlashAttribute("message", "登録しました")}} を使う`, `{{model.addAttribute("message", "登録しました")}} を使う`, `static 変数にメッセージを入れる`, `リダイレクトすると値は渡せないので、リダイレクトをやめる`],
@@ -247,6 +266,7 @@ return "redirect:/users";
   pt: `リダイレクト先への一度きりのメッセージは addFlashAttribute。`
 },
 {
+  id: 'thymeleaf-019',
   lv: 2,
   q: `{{th:field}} を付けたチェックボックスで、チェックを外して送信したときの動きとして正しいのは？`,
   code: `<input type="checkbox" th:field="*{agree}">`,
@@ -259,6 +279,7 @@ return "redirect:/users";
   pt: `チェックなしは送信されない。th:field なら hidden の _項目名 で false を受け取れる。`
 },
 {
+  id: 'thymeleaf-020',
   lv: 2,
   q: `{{LocalDate}} 型の値を「2026/12/19」の形式で表示する書き方は？`,
   opts: [`{{th:text="\${#temporals.format(order.date, 'yyyy/MM/dd')}"}}`, `{{th:text="\${#dates.format(order.date, 'yyyy/MM/dd')}"}}`, `{{th:text="\${order.date.format('yyyy/MM/dd')}"}}`, `{{th:text="\${order.date}"}} と書くだけで自動で整形される`],
@@ -272,6 +293,7 @@ return "redirect:/users";
   pt: `java.time は #temporals、Date は #dates、数値は #numbers。`
 },
 {
+  id: 'thymeleaf-021',
   lv: 1,
   q: `{{user}} が null かもしれないとき、エラーにせず住所の市区町村を表示する書き方は？`,
   opts: [`{{th:text="\${user?.address?.city}"}}`, `{{th:text="\${user.address.city}"}}`, `{{th:text="\${user!.address!.city}"}}`, `{{th:text="\${user.address.city ?? ''}"}}`],
@@ -283,6 +305,7 @@ null のまま {{user.address}} を参照すると、テンプレートの処理
   pt: `null 安全は {{?.}}、デフォルト値は {{?:}}。`
 },
 {
+  id: 'thymeleaf-022',
   lv: 2,
   q: `セレクトボックスで、フォームの現在の値の選択肢が自動で選ばれる書き方は？（userForm.deptId に部署 ID が入っている）`,
   opts: [`{{<select th:field="*{deptId}">}} の中で {{<option th:each="d : \${depts}" th:value="\${d.id}" th:text="\${d.name}">}}`, `{{<select name="deptId">}} の中で {{<option th:each="d : \${depts}" th:text="\${d.name}">}}`, `{{<select th:text="*{deptId}">}}`, `{{<option th:field="*{deptId}" selected>}} を全選択肢に書く`],
@@ -293,4 +316,4 @@ null のまま {{user.address}} を参照すると、テンプレートの処理
   why: [`正しい。`, `selected が自動で付かず、value もないので表示名が送られる。`, `select の中身が文字列で置き換わるだけ。`, `option に th:field は付けない。`],
   pt: `select に th:field、option に th:value。現在の値が自動で selected になる。`
 },
-]});
+]};

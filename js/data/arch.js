@@ -1,5 +1,6 @@
-/* 設計・アーキテクチャ — 問題は末尾に追加し、id は重複しない新しい値にしてください */
-(window.QUIZ_DATA = window.QUIZ_DATA || []).push({ cat: 'arch', items: [
+/* 設計・アーキテクチャ — 問題データ。追加ルールは README を参照（id は必須・変更や再利用はしない） */
+/** @type {import('../app/types.js').QuizPack} */
+export default { cat: 'arch', items: [
 {
   id: 'web-010',
   lv: 1,
@@ -315,4 +316,4 @@ URL（{{/api/v1/}}、{{/api/v2/}}）やヘッダでバージョンを分け、�
 if (order.getStatus() == OrderStatus.SHIPPED) { ... }`,
   pt: `意味のある数値には名前を付ける。種類の集まりは enum。`
 },
-]});
+]};
