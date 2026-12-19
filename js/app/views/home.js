@@ -26,16 +26,28 @@ function kpis() {
     </div>`;
 }
 
-/** 分野の ON/OFF を切り替える路線図 */
-function categoryMap() {
+/** 出題する分野の欄：見出し・一括選択のボタン・分野の ON/OFF を切り替える路線図 */
+function categoryField() {
   const { cats } = state.set;
+  const all = cats.length === CATS.length;
   return `
-    <nav class="map" aria-label="出題する分野">
-      ${CATS.map(c => `
-        <button class="st" style="--c:var(--${c.id})" data-cat="${c.id}" aria-pressed="${cats.includes(c.id)}">
-          <span class="dot"></span><b>${c.name}</b><small>${catCount(c.id)}問</small>
-        </button>`).join('')}
-    </nav>`;
+    <div class="field cat-field" role="group" aria-labelledby="cat-label">
+      <div class="field-head">
+        <span id="cat-label">分野<span class="field-note">${cats.length
+          ? `（${cats.length}/${CATS.length} 選択中・押して切り替え）`
+          : '（1つ以上選んでください）'}</span></span>
+        <div class="row">
+          <button class="btn small sub" data-allcats="1" ${all ? 'disabled' : ''}>すべて選ぶ</button>
+          <button class="btn small sub" data-allcats="0" ${cats.length ? '' : 'disabled'}>すべて外す</button>
+        </div>
+      </div>
+      <div class="map">
+        ${CATS.map(c => `
+          <button class="st" style="--c:var(--${c.id})" data-cat="${c.id}" aria-pressed="${cats.includes(c.id)}">
+            <span class="dot"></span><b>${c.name}</b><small>${catCount(c.id)}問</small>
+          </button>`).join('')}
+      </div>
+    </div>`;
 }
 
 /**
@@ -61,11 +73,8 @@ function settingsPanel() {
   return `
     <section class="panel">
       <h2>出題設定</h2>
+      ${categoryField()}
       <div class="opts-row">
-        ${segment('分野', 'allcats', [
-          { value: 1, text: '全分野', pressed: s.cats.length === CATS.length },
-          { value: 0, text: '選択解除', pressed: false },
-        ])}
         ${segment('問題数', 'count', COUNT_CHOICES.map(n => ({ value: n, text: n ? String(n) : '全部', pressed: s.count === n })))}
         ${segment('難易度', 'lv', [0, 1, 2].map(l => ({ value: l, text: l ? LV[l] : 'すべて', pressed: s.lv === l })))}
       </div>
@@ -116,7 +125,6 @@ function render() {
       </div>
       ${kpis()}
     </section>
-    ${categoryMap()}
     ${settingsPanel()}
     ${categoryCards()}
     <div class="row mt"><button class="btn small danger" id="wipe">学習記録をリセット</button></div>`;

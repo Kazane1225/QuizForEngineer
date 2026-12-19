@@ -6,7 +6,7 @@
   --line:light-dark(#e4e6ea,#272c35);
   --card:light-dark(#f5f6f8,#161a21);
   --codebg:light-dark(#eceef2,#232933);
-  --java:#e6261f;--spring:#00a05a;--thymeleaf:#8a3ffc;--sql:#0a5cff;--htmlcss:#ffb400;--js:#00a3b8;--security:#d4145a;--arch:#8d6e63;--web:light-dark(#111,#e8e8e8);
+  --java:#e6261f;--spring:#00a05a;--thymeleaf:#8a3ffc;--sql:#0a5cff;--htmlcss:#ffb400;--js:#00a3b8;--security:#d4145a;--arch:#8d6e63;--web:light-dark(#4a5a70,#9fb0c6);
   --ok:#00a05a;--ng:#e6261f;
   --c:var(--ink);
 }
@@ -49,12 +49,13 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .kpi span{font-size:13px;color:var(--soft)}
 
 /* metro map */
-.map{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:8px 0 22px;padding-top:6px}
+.map{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding-top:6px}
 .map::before{content:"";position:absolute;left:5.5%;right:5.5%;top:28px;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--java) 0 11.1%,var(--spring) 11.1% 22.2%,var(--thymeleaf) 22.2% 33.3%,var(--sql) 33.3% 44.4%,var(--htmlcss) 44.4% 55.6%,var(--js) 55.6% 66.7%,var(--security) 66.7% 77.8%,var(--arch) 77.8% 88.9%,var(--web) 88.9% 100%)}
 .st{position:relative;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px 6px;min-height:44px;border-radius:12px}
 .st .dot{width:34px;height:34px;border-radius:50%;background:var(--bg);border:7px solid var(--c);transition:transform .15s,background .15s}
 .st[aria-pressed=true] .dot{background:var(--c);transform:scale(1.2)}
-.st[aria-pressed=false]{opacity:.55}
+.st[aria-pressed=false] .dot{border-color:color-mix(in srgb,var(--c) 40%,var(--bg))}
+.st[aria-pressed=false] b{color:var(--soft)}
 .st b{font-size:14px;font-weight:800;text-align:center;line-height:1.25}
 .st small{font-size:13px;color:var(--soft)}
 @media(max-width:640px){.map{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.map::before{display:none}}
@@ -64,6 +65,10 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .panel h2{font:800 20px Figtree,"Noto Sans JP",sans-serif;margin:0 0 14px}
 .opts-row{display:flex;flex-wrap:wrap;gap:18px 28px;margin-bottom:18px}
 .field>span{display:block;font-size:13px;color:var(--soft);margin-bottom:6px;font-weight:700}
+.cat-field{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.field-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px}
+.field-head>span{font-size:13px;color:var(--soft);font-weight:700}
+.field-note{font-weight:400}
 .seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;padding:3px;background:var(--bg);flex-wrap:wrap}
 .seg button{border:0;background:none;border-radius:999px;padding:0 14px;min-height:38px;font-weight:700;font-size:14px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -94,6 +99,7 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .btn{font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn.sub{background:transparent;color:var(--ink)}
 .btn.small{min-height:36px;font-size:14px;padding:0 14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.danger{border-color:var(--ng);color:var(--ng);background:transparent}
 
 /* quiz */
@@ -111,8 +117,8 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .lv.plain{border-color:transparent}
 .star{margin-left:auto;border:0;background:none;cursor:pointer;font-size:14px;font-weight:700;color:var(--soft);min-height:40px;padding:0 8px;display:inline-flex;align-items:center;gap:6px}
 .star svg{width:20px;height:20px}
-.star[aria-pressed=true]{color:#e0a100}
-.star[aria-pressed=true] svg{fill:#ffb400;stroke:#e0a100}
+.star[aria-pressed=true]{color:light-dark(#8a6100,#ffc233)}
+.star[aria-pressed=true] svg{fill:#ffb400;stroke:currentColor}
 .qtext{font:700 clamp(18px,2.4vw,22px)/1.55 Figtree,"Noto Sans JP",sans-serif;margin:0 0 14px}
 .choices{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .choice{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;line-height:1.55}
@@ -129,6 +135,13 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .verdict.ok{color:var(--ok)}.verdict.ng{color:var(--ng)}
 .qnav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
 .keys{font-size:13px;color:var(--soft);margin-top:14px}
+@media(hover:none){.keys{display:none}}
+/* スマホ：次へ進むボタンがあるときは画面の下に固定する（問題カードの下端に来たら元の位置に戻る） */
+@media(max-width:720px){
+  .qnav.has-next{position:sticky;bottom:0;z-index:5;margin:18px -22px 0;padding:12px 22px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);flex-wrap:nowrap}
+  .qnav.has-next .btn{flex:1;justify-content:center;min-height:48px}
+  .qnav.has-next .btn.invisible{flex:0 0 0;padding:0;border:0}
+}
 
 /* explanation */
 .exp{margin-top:14px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:16px 18px}

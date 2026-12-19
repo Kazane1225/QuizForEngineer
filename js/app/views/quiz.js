@@ -93,7 +93,7 @@ function render() {
       ${codeBlock(q.code)}
       <ul class="choices">${choices(q, order, picked, answered, exam)}</ul>
       ${answered ? `<p class="verdict ${picked === q.a ? 'ok' : 'ng'}">${picked === q.a ? '正解' : '不正解'}</p>${explain(q)}` : ''}
-      <div class="qnav">
+      <div class="qnav ${answered || exam ? 'has-next' : ''}">
         <button class="btn sub ${s.idx ? '' : 'invisible'}" id="prev" ${s.idx ? '' : 'disabled'}>前へ</button>
         ${answered || exam ? `<button class="btn" id="next" ${picked === undefined ? 'disabled' : ''}>${nextLabel}</button>` : ''}
       </div>
