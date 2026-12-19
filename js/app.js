@@ -9,7 +9,9 @@ const CATS = [
   { id: 'sql',     name: 'PostgreSQL',    desc: 'SELECT の基本・JOIN・集計・インデックス・トランザクション' },
   { id: 'htmlcss', name: 'HTML/CSS',      desc: 'セマンティクス・フォーム・ボックスモデル・Flex/Grid・レスポンシブ' },
   { id: 'js',      name: 'JS/jQuery',     desc: 'スコープ・型・非同期・DOM・イベント・jQuery の定番' },
-  { id: 'web',     name: 'Web・Git',      desc: 'HTTP・セキュリティ・設計・Git の操作' },
+  { id: 'security', name: 'セキュリティ',  desc: 'インジェクション・XSS・CSRF・認証と認可・パスワード・安全な設定' },
+  { id: 'arch',    name: '設計・アーキテクチャ', desc: 'レイヤー構成・SOLID・DB 設計・ロック・スケール・テスト' },
+  { id: 'web',     name: 'Git・HTTP',     desc: 'Git の操作とチーム開発・HTTP の基本' },
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const LV = { 1: '基礎', 2: '応用' };
@@ -18,9 +20,11 @@ const EXAM = { count: 30, minutes: 25 };
 /* ---------- data ---------- */
 const Q = [];
 for (const pack of (window.QUIZ_DATA || [])) {
-  pack.items.forEach((it, i) => Q.push({ ...it, cat: pack.cat, id: `${pack.cat}-${String(i + 1).padStart(3, '0')}` }));
+  // id を明示した問題はその id を使う（分野を移動しても学習記録を引き継ぐため）
+  pack.items.forEach((it, i) => Q.push({ ...it, cat: pack.cat, id: it.id || `${pack.cat}-${String(i + 1).padStart(3, '0')}` }));
 }
 const BY_ID = Object.fromEntries(Q.map(q => [q.id, q]));
+if (Object.keys(BY_ID).length !== Q.length) console.warn('問題の id が重複しています');
 const catCount = id => Q.filter(q => q.cat === id).length;
 
 /* ---------- storage ---------- */
@@ -98,7 +102,7 @@ function viewHome() {
   <section class="hero">
     <div>
       <h1>エンジニア<span class="nowrap">格付けチェック</span></h1>
-      <p class="lead">Java / Spring Boot / Thymeleaf / PostgreSQL / HTML・CSS / JavaScript・jQuery / Web・Git の全${Q.length}問。答えるたびに、正解の理由・ほかの選択肢が違う理由・コード例・覚えるポイントが出ます。</p>
+      <p class="lead">Java / Spring Boot / Thymeleaf / PostgreSQL / HTML・CSS / JavaScript・jQuery / セキュリティ / 設計 / Git・HTTP の全${Q.length}問。答えるたびに、正解の理由・ほかの選択肢が違う理由・コード例・覚えるポイントが出ます。</p>
     </div>
     <div class="kpis">
       <div class="kpi"><b>${all.seen}<small style="font-size:16px">/${all.total}</small></b><span>解いた問題</span></div>
