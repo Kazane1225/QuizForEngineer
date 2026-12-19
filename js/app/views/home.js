@@ -7,7 +7,7 @@ import { CATS, ALL_CAT_IDS, LV, COUNT_CHOICES, RANKS, RANK_MIN_ANSWERS } from '.
 import { Q, catCount } from '../data.js';
 import { state, save, resetAll, catStats, pool, currentRank } from '../store.js';
 import { MODES, start, activeSession } from '../session.js';
-import { meter } from '../components.js';
+import { meter, rankGraph } from '../components.js';
 import { confirmBox } from '../dialog.js';
 import { app, pct, go } from '../util.js';
 import { setNotesCategory } from './notes.js';
@@ -26,7 +26,7 @@ function kpis() {
     </div>`;
 }
 
-/** いまの格付けのカード（ランク・次のランクまでの距離） */
+/** いまの格付けのカード（ランク名・コミットグラフ・次のランクまでの距離） */
 function rankCard() {
   const r = currentRank();
   if (!r.ready) {
@@ -34,27 +34,20 @@ function rankCard() {
     return `
     <div class="rank-card rank-tier-none">
       <span class="rank-cap">現在の格付け</span>
-      <b class="rank-name">判定中</b>
-      <div class="rank-bar" role="progressbar" aria-label="格付けまでの進み具合" aria-valuemin="0" aria-valuemax="${RANK_MIN_ANSWERS}" aria-valuenow="${done}">
-        <i style="width:${pct(done, RANK_MIN_ANSWERS)}%"></i>
-      </div>
-      <p class="rank-note">あと <b>${r.remaining}問</b> 解くと格付けされます</p>
+      <p class="rank-head"><b class="rank-name">判定中</b><span class="rank-rate">${done}<small>/${RANK_MIN_ANSWERS} 回答</small></span></p>
+      ${rankGraph(0, -1)}
+      <p class="rank-next">あと <b>${r.remaining}問</b> 解くと格付けされます</p>
     </div>`;
   }
   const rank = RANKS[r.index], next = RANKS[r.index - 1];
-  const note = next
-    ? `次の「${next.label}」まであと <b>${next.min - r.rate}%</b>（あと${r.need}問続けて正解すると到達）`
-    : '最高ランクです。苦手を解き直して維持しましょう';
-  // しきい値の目盛り（0% は除く）
-  const ticks = RANKS.filter(x => x.min > 0).map(x => `<span class="tick" style="left:${x.min}%"></span>`).join('');
   return `
     <div class="rank-card rank-tier-${rank.tier}">
       <span class="rank-cap">現在の格付け</span>
-      <b class="rank-name"><span class="medal" aria-hidden="true"></span>${rank.label}</b>
-      <div class="rank-bar" role="meter" aria-label="格付けの正答率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.rate}">
-        <i style="width:${r.rate}%"></i>${ticks}
-      </div>
-      <p class="rank-note">${r.recent ? `直近${r.n}回` : '累計'}の正答率 <b>${r.rate}%</b>・${note}</p>
+      <p class="rank-head"><b class="rank-name">${rank.label}</b><span class="rank-rate">${r.rate}<small>% ${r.recent ? `直近${r.n}回` : '累計'}</small></span></p>
+      ${rankGraph(r.rate, r.index)}
+      <p class="rank-next">${next
+        ? `${next.label.replace('エンジニア', '')}まで あと <b>${next.min - r.rate}%</b>・${r.need}問続けて正解で到達`
+        : '最高ランク。この調子で維持しましょう'}</p>
     </div>`;
 }
 

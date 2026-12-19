@@ -3,7 +3,7 @@
  * @module components
  */
 
-import { CAT, lvName } from './config.js';
+import { CAT, RANKS, lvName } from './config.js';
 import { esc, inline, paras } from './util.js';
 
 /** @typedef {import('./types.js').Question} Question */
@@ -33,6 +33,31 @@ export const meter = ({ label, percent, value, cls = '', fillCls = '', color }) 
     <span class="track"><span class="fill ${fillCls}" style="width:${percent}%"></span></span>
     <span class="num">${value}</span>
   </div>`;
+
+/**
+ * 格付けのコミットグラフ。ランクをタグ付きのコミットにして 1 本のブランチに並べ、
+ * いまの正答率の位置に HEAD を置く。HEAD より先（未到達）は点線。
+ * 色は親要素の rank-tier-* クラスの --rk で決まる。
+ * @param {number} rate     いまの正答率（%）
+ * @param {number} index    いまのランク（RANKS の添字、未判定なら -1）
+ * @param {number} [from]   HEAD が動き出す位置（%）。指定するとそこから rate まで動く
+ */
+export function rankGraph(rate, index, from) {
+  const commits = [...RANKS].reverse().map(r => {
+    const reached = index >= 0 && rate >= r.min;
+    return `<span class="gg-c ${reached ? 'on' : ''} ${RANKS.indexOf(r) === index ? 'cur' : ''}" style="left:${r.min}%"><i></i><b>${r.label.replace('エンジニア', '')}</b></span>`;
+  }).join('');
+  const ride = from === undefined ? '' : ' gg-ride';
+  const fromVar = from === undefined ? '' : `--from:${from}%;`;
+  const align = rate > 80 ? 'end' : rate < 15 ? 'start' : 'mid';
+  return `
+  <div class="gg" role="meter" aria-label="格付けの正答率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rate}">
+    <div class="gg-todo"></div>
+    <div class="gg-done${ride}" style="${fromVar}width:${rate}%"></div>
+    ${commits}
+    <span class="gg-head${ride} ${align}" style="${fromVar}left:${rate}%"><em>HEAD → main</em><i></i></span>
+  </div>`;
+}
 
 /**
  * 正解・解説・選択肢ごとの解説・コード例・まとめのブロック。
