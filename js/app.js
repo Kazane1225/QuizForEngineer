@@ -5,6 +5,7 @@
 const CATS = [
   { id: 'java',    name: 'Java',          desc: 'オブジェクト指向・コレクション・例外・Stream・並行処理' },
   { id: 'spring',  name: 'Spring Boot',   desc: 'DI・MVC・トランザクション・JPA/MyBatis・バリデーション・Security' },
+  { id: 'thymeleaf', name: 'Thymeleaf',   desc: '式の種類・フォーム連携・繰り返しと条件・フラグメント・JS への値渡し' },
   { id: 'sql',     name: 'PostgreSQL',    desc: 'SELECT の基本・JOIN・集計・インデックス・トランザクション' },
   { id: 'htmlcss', name: 'HTML/CSS',      desc: 'セマンティクス・フォーム・ボックスモデル・Flex/Grid・レスポンシブ' },
   { id: 'js',      name: 'JS/jQuery',     desc: 'スコープ・型・非同期・DOM・イベント・jQuery の定番' },
@@ -28,6 +29,10 @@ const def = () => ({ q: {}, set: { cats: CATS.map(c => c.id), count: 10, lv: 0 }
 let P;
 try { P = Object.assign(def(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { P = def(); }
 P.set.cats = (P.set.cats || []).filter(id => CAT[id]);
+// 後から追加した分野は、既存ユーザーの出題対象にも自動で含める
+const knownCats = P.set.known || ['java', 'spring', 'sql', 'htmlcss', 'js', 'web'];
+for (const c of CATS) if (!knownCats.includes(c.id) && !P.set.cats.includes(c.id)) P.set.cats.push(c.id);
+P.set.known = CATS.map(c => c.id);
 if (!P.set.cats.length) P.set.cats = CATS.map(c => c.id);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
 const rec = id => P.q[id] || (P.q[id] = { n: 0, ok: 0, last: null, star: false });
@@ -93,7 +98,7 @@ function viewHome() {
   <section class="hero">
     <div>
       <h1>エンジニア<span class="nowrap">格付けチェック</span></h1>
-      <p class="lead">Java / Spring Boot / PostgreSQL / HTML・CSS / JavaScript・jQuery / Web・Git の全${Q.length}問。答えるたびに、正解の理由・ほかの選択肢が違う理由・コード例・覚えるポイントが出ます。</p>
+      <p class="lead">Java / Spring Boot / Thymeleaf / PostgreSQL / HTML・CSS / JavaScript・jQuery / Web・Git の全${Q.length}問。答えるたびに、正解の理由・ほかの選択肢が違う理由・コード例・覚えるポイントが出ます。</p>
     </div>
     <div class="kpis">
       <div class="kpi"><b>${all.seen}<small style="font-size:16px">/${all.total}</small></b><span>解いた問題</span></div>

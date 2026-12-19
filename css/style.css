@@ -6,7 +6,7 @@
   --line:light-dark(#e4e6ea,#272c35);
   --card:light-dark(#f5f6f8,#161a21);
   --codebg:light-dark(#eceef2,#232933);
-  --java:#e6261f;--spring:#00a05a;--sql:#0a5cff;--htmlcss:#ffb400;--js:#00a3b8;--web:light-dark(#111,#e8e8e8);
+  --java:#e6261f;--spring:#00a05a;--thymeleaf:#8a3ffc;--sql:#0a5cff;--htmlcss:#ffb400;--js:#00a3b8;--web:light-dark(#111,#e8e8e8);
   --ok:#00a05a;--ng:#e6261f;
   --c:var(--ink);
 }
@@ -44,15 +44,15 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .kpi span{font-size:13px;color:var(--soft)}
 
 /* metro map */
-.map{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:8px 0 22px;padding-top:6px}
-.map::before{content:"";position:absolute;left:8%;right:8%;top:28px;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--java) 0 16.6%,var(--spring) 16.6% 33.3%,var(--sql) 33.3% 50%,var(--htmlcss) 50% 66.6%,var(--js) 66.6% 83.3%,var(--web) 83.3% 100%)}
+.map{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:8px 0 22px;padding-top:6px}
+.map::before{content:"";position:absolute;left:7%;right:7%;top:28px;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--java) 0 14.3%,var(--spring) 14.3% 28.6%,var(--thymeleaf) 28.6% 42.9%,var(--sql) 42.9% 57.1%,var(--htmlcss) 57.1% 71.4%,var(--js) 71.4% 85.7%,var(--web) 85.7% 100%)}
 .st{position:relative;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px 6px;min-height:44px;border-radius:12px}
 .st .dot{width:34px;height:34px;border-radius:50%;background:var(--bg);border:7px solid var(--c);transition:transform .15s,background .15s}
 .st[aria-pressed=true] .dot{background:var(--c);transform:scale(1.2)}
 .st[aria-pressed=false]{opacity:.55}
 .st b{font-size:14px;font-weight:800;text-align:center;line-height:1.25}
 .st small{font-size:13px;color:var(--soft)}
-@media(max-width:640px){.map{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.map::before{display:none}}
+@media(max-width:640px){.map{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.map::before{display:none}}
 
 /* panels */
 .panel{background:var(--card);border-radius:18px;padding:20px;margin-bottom:22px}

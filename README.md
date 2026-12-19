@@ -1,12 +1,12 @@
 # エンジニア格付けチェック（QuizForEngineer）
 
-Java / Spring Boot / PostgreSQL / HTML・CSS / JavaScript・jQuery / Web・Git の4択クイズで、技術を復習するための学習アプリです。
+Java / Spring Boot / Thymeleaf / PostgreSQL / HTML・CSS / JavaScript・jQuery / Web・Git の4択クイズで、技術を復習するための学習アプリです。
 
 **公開ページ:** https://kazane1225.github.io/QuizForEngineer/
 
 ## できること
 
-- 6分野・全134問（基礎・応用の2段階）
+- 7分野・全156問（基礎・応用の2段階）
 - 答えるたびに、正解・解説・選択肢ごとの解説・コード例・「ここだけ覚える」を表示
 - 出題モード：ランダム出題／苦手だけ／未回答だけ／ブックマーク／模擬試験（30問・25分）
 - 分野・問題数・難易度の絞り込み
