@@ -3,9 +3,9 @@
  * @module views/home
  */
 
-import { CATS, ALL_CAT_IDS, LV, COUNT_CHOICES } from '../config.js';
+import { CATS, ALL_CAT_IDS, LV, COUNT_CHOICES, RANKS, RANK_MIN_SEEN } from '../config.js';
 import { Q, catCount } from '../data.js';
-import { state, save, resetAll, catStats, pool } from '../store.js';
+import { state, save, resetAll, catStats, pool, currentRank } from '../store.js';
 import { MODES, start, activeSession } from '../session.js';
 import { meter } from '../components.js';
 import { confirmBox } from '../dialog.js';
@@ -23,6 +23,38 @@ function kpis() {
       <div class="kpi"><b>${all.seen}<small>/${all.total}</small></b><span>解いた問題</span></div>
       <div class="kpi"><b>${all.seen ? all.rate + '%' : '—'}</b><span>累計正答率</span></div>
       <div class="kpi"><b>${all.weak}</b><span>苦手（直近で不正解）</span></div>
+    </div>`;
+}
+
+/** いまの格付けのカード（ランク・次のランクまでの距離） */
+function rankCard() {
+  const r = currentRank();
+  if (!r.ready) {
+    const seen = RANK_MIN_SEEN - r.remaining;
+    return `
+    <div class="rank-card rank-tier-none">
+      <span class="rank-cap">現在の格付け</span>
+      <b class="rank-name">判定中</b>
+      <div class="rank-bar" role="progressbar" aria-label="格付けまでの進み具合" aria-valuemin="0" aria-valuemax="${RANK_MIN_SEEN}" aria-valuenow="${seen}">
+        <i style="width:${pct(seen, RANK_MIN_SEEN)}%"></i>
+      </div>
+      <p class="rank-note">あと <b>${r.remaining}問</b> 解くと格付けされます</p>
+    </div>`;
+  }
+  const rank = RANKS[r.index], next = RANKS[r.index - 1];
+  const note = next
+    ? `次の「${next.label}」まであと <b>${next.min - r.rate}%</b>（苦手を${r.need}問解き直して正解すると到達）`
+    : '最高ランクです。苦手を解き直して維持しましょう';
+  // しきい値の目盛り（0% は除く）
+  const ticks = RANKS.filter(x => x.min > 0).map(x => `<span class="tick" style="left:${x.min}%"></span>`).join('');
+  return `
+    <div class="rank-card rank-tier-${rank.tier}">
+      <span class="rank-cap">現在の格付け</span>
+      <b class="rank-name"><span class="medal" aria-hidden="true"></span>${rank.label}</b>
+      <div class="rank-bar" role="meter" aria-label="直近の正答率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.rate}">
+        <i style="width:${r.rate}%"></i>${ticks}
+      </div>
+      <p class="rank-note">直近の正答率 <b>${r.rate}%</b>・${note}</p>
     </div>`;
 }
 
@@ -123,7 +155,7 @@ function render() {
         <h1>エンジニア<span class="nowrap">格付けチェック</span></h1>
         <p class="lead">Java / Spring Boot / Thymeleaf / PostgreSQL / HTML・CSS / JavaScript・jQuery / セキュリティ / 設計 / Git・HTTP の全${Q.length}問。答えるたびに、正解の理由・ほかの選択肢が違う理由・コード例・覚えるポイントが出ます。</p>
       </div>
-      ${kpis()}
+      <div class="hero-side">${rankCard()}${kpis()}</div>
     </section>
     ${settingsPanel()}
     ${categoryCards()}

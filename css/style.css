@@ -48,6 +48,29 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .kpi b small{font-size:16px}
 .kpi span{font-size:13px;color:var(--soft)}
 
+/* 格付け（ホームのカード・結果画面のお知らせ）。--rk がランクの色 */
+.rank-tier-gold{--rk:#d4a017}
+.rank-tier-silver{--rk:light-dark(#8e99a6,#b8c2cc)}
+.rank-tier-bronze{--rk:#b8733a}
+.rank-tier-iron{--rk:light-dark(#5f6b7a,#8592a3)}
+.rank-tier-stone{--rk:light-dark(#a39486,#7d7066)}
+.rank-tier-none{--rk:var(--soft)}
+.hero-side{display:grid;gap:10px}
+.rank-card{background:color-mix(in srgb,var(--rk) 12%,var(--card));border:2px solid color-mix(in srgb,var(--rk) 55%,transparent);border-radius:14px;padding:14px 16px}
+.rank-cap{display:block;font-size:13px;color:var(--soft);font-weight:700}
+.rank-name{display:flex;align-items:center;gap:10px;font:900 clamp(24px,3.4vw,30px)/1.2 Figtree,"Noto Sans JP",sans-serif;margin:2px 0 10px}
+.medal{flex:none;width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rk) 35%,#fff),var(--rk) 60%);box-shadow:0 0 0 3px color-mix(in srgb,var(--rk) 30%,transparent)}
+.rank-bar{position:relative;height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.rank-bar i{display:block;height:100%;border-radius:inherit;background:var(--rk);transition:width .4s}
+.rank-bar .tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--bg)}
+.rank-note{margin:8px 0 0;font-size:13px;color:var(--soft)}
+.rank-note b{color:var(--ink)}
+.rank-change{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 16px;border-radius:14px;font-weight:700;background:color-mix(in srgb,var(--rk) 14%,var(--card));border:2px solid color-mix(in srgb,var(--rk) 55%,transparent)}
+.rank-change .medal{width:1.6em;height:1.6em}
+.rank-change.up{animation:rank-pop .5s ease-out}
+@keyframes rank-pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.rank-change.up{animation:none}.rank-bar i{transition:none}}
+
 /* metro map */
 .map{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding-top:6px}
 .map::before{content:"";position:absolute;left:5.5%;right:5.5%;top:28px;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--java) 0 11.1%,var(--spring) 11.1% 22.2%,var(--thymeleaf) 22.2% 33.3%,var(--sql) 33.3% 44.4%,var(--htmlcss) 44.4% 55.6%,var(--js) 55.6% 66.7%,var(--security) 66.7% 77.8%,var(--arch) 77.8% 88.9%,var(--web) 88.9% 100%)}
@@ -165,6 +188,7 @@ h1{font:900 clamp(32px,5.5vw,52px)/1.08 Figtree,"Noto Sans JP",sans-serif;margin
 .big{font:900 clamp(60px,12vw,110px)/1 Figtree,sans-serif}
 .big small{font-size:.35em}
 .rank{font:900 24px Figtree,"Noto Sans JP",sans-serif;margin:6px 0}
+.rank small{font-size:14px;color:var(--soft);font-weight:700;margin-left:4px}
 .list{display:grid;gap:10px}
 details.item{background:var(--card);border-radius:12px;border-left:6px solid var(--c)}
 details.item>summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;gap:12px;align-items:flex-start}

@@ -75,6 +75,17 @@
  * @property {number} limit                    制限時間（秒、0 = なし）
  * @property {boolean} done                    採点済みか
  * @property {number} elapsed                  かかった時間（秒）
+ * @property {number} [rankBefore]             開始時の格付け（RANKS の添字、未判定なら -1）。結果画面でランクの変化を出すのに使う
+ */
+
+/**
+ * いまの格付け（ホーム画面・結果画面）。
+ * @typedef {object} CurrentRank
+ * @property {boolean} ready     格付けが出ているか（解いた問題が足りなければ false）
+ * @property {number} remaining  格付けが出るまでに解く必要がある問題の数
+ * @property {number} rate       各問題の直近の回答の正答率（%）
+ * @property {number} index      RANKS の添字（0 が最上位、未判定なら -1）
+ * @property {number} need       1 つ上のランクに届くまでに、苦手を解き直して正解する必要がある問題の数
  */
 
 /**

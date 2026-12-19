@@ -5,7 +5,7 @@
 
 import { EXAM } from './config.js';
 import { BY_ID } from './data.js';
-import { state, save, record, pool, isWeak, isNew, isStar } from './store.js';
+import { state, save, record, pool, isWeak, isNew, isStar, currentRank } from './store.js';
 import { shuffle, go } from './util.js';
 
 /** @typedef {import('./types.js').ModeId} ModeId */
@@ -77,6 +77,7 @@ export function start(mode, retryIds) {
     limit: exam ? EXAM.minutes * 60 : 0,
     done: false,
     elapsed: 0,
+    rankBefore: currentRank().index,
   };
   save();
   go('quiz');

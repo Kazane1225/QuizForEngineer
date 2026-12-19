@@ -3,10 +3,11 @@
  * @module views/result
  */
 
-import { CATS, rankOf } from '../config.js';
+import { CATS, RANKS, rankOf } from '../config.js';
 import { BY_ID } from '../data.js';
 import { finishedSession, start, discard } from '../session.js';
 import { meter, questionItem } from '../components.js';
+import { currentRank } from '../store.js';
 import { app, esc, pct, fmtTime, go } from '../util.js';
 
 /** @typedef {import('../types.js').Question} Question */
@@ -32,6 +33,23 @@ function byCategory(list) {
     .join('');
 }
 
+/**
+ * このセッションで格付けが変わったときのお知らせ。変わっていなければ空文字。
+ * @param {import('../types.js').Session} s
+ */
+function rankChange(s) {
+  const before = s.rankBefore;
+  const now = currentRank();
+  if (before === undefined || !now.ready || before === now.index) return ''; // 古いセッションには rankBefore がない
+  const to = RANKS[now.index];
+  const [cls, text] = before < 0
+    ? ['first', `格付けが出ました：<b>${to.label}</b>`]
+    : before > now.index
+      ? ['up', `ランクアップ！ ${RANKS[before].label} → <b>${to.label}</b>`]
+      : ['down', `ランクダウン… ${RANKS[before].label} → <b>${to.label}</b>（苦手を解き直すと戻せます）`];
+  return `<p class="rank-change ${cls} rank-tier-${to.tier}" role="status"><span class="medal" aria-hidden="true"></span><span>${text}</span></p>`;
+}
+
 function render() {
   const s = finishedSession();
   if (!s) return go('home');
@@ -43,11 +61,12 @@ function render() {
   const sorted = [...wrong, ...list.filter(x => x.ok)];
 
   app.innerHTML = `
+  ${rankChange(s)}
   <section class="score">
     <div>
       <p class="score-label">${esc(s.title)}の結果</p>
       <div class="big">${p}<small>%</small></div>
-      <p class="rank">${rankOf(p)}</p>
+      <p class="rank">${rankOf(p)}<small>（今回）</small></p>
       <p class="score-sub">${ok} / ${list.length} 正解・${fmtTime(s.elapsed)}</p>
     </div>
     <div class="panel">

@@ -3,7 +3,7 @@
  * @module store
  */
 
-import { ALL_CAT_IDS, CAT } from './config.js';
+import { ALL_CAT_IDS, CAT, RANKS, RANK_MIN_SEEN, rankIndex } from './config.js';
 import { Q, BY_ID } from './data.js';
 import { pct } from './util.js';
 
@@ -11,6 +11,7 @@ import { pct } from './util.js';
 /** @typedef {import('./types.js').Question} Question */
 /** @typedef {import('./types.js').QuestionRecord} QuestionRecord */
 /** @typedef {import('./types.js').QuestionStatus} QuestionStatus */
+/** @typedef {import('./types.js').CurrentRank} CurrentRank */
 
 const STORAGE_KEY = 'qfe-v1';
 
@@ -143,6 +144,24 @@ export function catStats(catId) {
     if (st === 'mastered') mastered++; else weak++;
   }
   return { total: qs.length, seen, mastered, weak, rate: pct(ok, n) };
+}
+
+/**
+ * いまの格付け（全分野）。各問題の直近の回答の正答率（習得 ÷ 解いた問題）で判定するので、
+ * 苦手を解き直して正解すると上がる。解いた問題が RANK_MIN_SEEN 未満のあいだは判定しない。
+ * @returns {CurrentRank}
+ */
+export function currentRank() {
+  const { seen, mastered, weak } = catStats();
+  const rate = pct(mastered, seen);
+  if (seen < RANK_MIN_SEEN) return { ready: false, remaining: RANK_MIN_SEEN - seen, rate, index: -1, need: 0 };
+  const index = rankIndex(rate);
+  let need = 0;
+  if (index > 0) {
+    // 苦手を正解に変えると mastered が増える（seen は変わらない）。苦手をすべて直せば 100% なので必ず届く
+    while (need < weak && pct(mastered + need, seen) < RANKS[index - 1].min) need++;
+  }
+  return { ready: true, remaining: 0, rate, index, need };
 }
 
 /**
