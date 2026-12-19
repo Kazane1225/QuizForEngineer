@@ -60,17 +60,23 @@ const isStar = q => !!(P.q[q.id] && P.q[q.id].star);
 
 /* ---------- router ---------- */
 let timerId = null;
+// 画面の切り替えはこのアプリ側で管理するので、ブラウザによるスクロール位置の復元は使わない
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function route() {
   clearInterval(timerId);
   const h = location.hash.slice(1) || 'home';
   document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', false));
   const nav = document.querySelector(`[data-nav="${h === 'notes' ? 'notes' : 'home'}"]`);
   if (nav) nav.setAttribute('aria-current', 'page');
-  if (h === 'quiz' && P.session && !P.session.done) return viewQuiz();
-  if (h === 'result' && P.session && P.session.done) return viewResult();
-  if (h === 'notes') return viewNotes();
-  if (h !== 'home') { history.replaceState(null, '', '#home'); }
-  viewHome();
+  if (h === 'quiz' && P.session && !P.session.done) viewQuiz();
+  else if (h === 'result' && P.session && P.session.done) viewResult();
+  else if (h === 'notes') viewNotes();
+  else {
+    if (h !== 'home') history.replaceState(null, '', '#home');
+    viewHome();
+  }
+  // 別の画面に切り替わったら先頭から表示する（前の画面のスクロール位置を引き継がない）
+  window.scrollTo(0, 0);
 }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
 
